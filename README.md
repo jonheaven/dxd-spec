@@ -13,4 +13,4 @@ Reference indexer: [dogex](https://github.com/jonheaven/dogex) (the rules in thi
 | Marker | `p` = `dxd`, `v` = `1` |
 | Curve | `x·y = k` |
 | Assets | DOGE, Ðunes, ÐogeTreats, DRC-20 |
-| License | [MIT](LICENSE) |
+| License | [CC0 1.0](LICENSE) (public domain) |
