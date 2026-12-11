@@ -16,6 +16,10 @@ The indexer MUST NOT hold that key. dogex records what the vault owes. command.d
 
 Dogecoin has no covenant that can stop the vault key from spending the pool. An indexer MUST ignore a swap, an add, or a removal that does not match this spec. The key holder can still move the coins. Operators publish the vault address. Users can watch it.
 
+A vault SHOULD publish its operator on chain with the `p:"vault"` attestation and the matching `/.well-known/dogecoin-vaults.json` (ÐLaunch spec section 7). Indexers expose it, and sites show "operated by" only when both sides agree.
+
+Graduated ÐLaunch coins do not become DXD pools. Their launch vault is the pool, so one pool's payouts never draw on another pool's funds. A DXD vault MUST NOT back more than the pools it lists.
+
 This is the same class of trust as a launch treasury. It is not a two-party PSBT. DRC-20 and Doginal listings that use a PSDT are a different trade: both sides sign one transaction, and no vault is in the middle. DXD is the pool.
 
 ## 3. Inscription
