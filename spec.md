@@ -1,114 +1,336 @@
 # DXD specification
 
-**Status:** Launch draft. This text matches the dogex indexer. A second implementation that disagrees with dogex is not DXD.
+**Status:** Launch draft, wire version `2`. Not yet in the reference indexer.
+
+**Activation:** height `H`. Proposed: 6,510,000, the stack's shared upgrade height. `H` is fixed in this file when dogex ships v2. Pools created before `H` follow [legacy-v1.md](legacy-v1.md); §11 says what happens to them at `H`.
 
 The key words MUST, MUST NOT, SHOULD, and MAY are RFC 2119.
 
-## 1. What a pool is
+## 1. Model
 
-A pool is two reserves and a share count. One reserve is DOGE, in koinu. The other is one fungible: a Ðune, a ÐogeTreat, or a DRC-20. The product of the two reserves is the invariant.
+A pool is two reserves and a share count. One reserve is DOGE, in koinu. The other is one fungible token: a Ðune, a ÐogeTreat, or a DRC-20. The product of the two reserves is the invariant.
 
-The reserves are not inside a contract. They are outputs at a **vault address** that the pool names. The inscription is the order. The indexer is the book. Delivery is a later transaction signed by the vault key.
+The reserves sit at the pool's **vault**: an address named when the pool is created, controlled by one key or by an m-of-n multisig. The inscription is the order. The indexer is the book. Delivery is a later transaction signed by the vault.
 
-The indexer MUST NOT hold that key. dogex records what the vault owes. command.dog, or any other isolated signer, pays it. A broadcast of the user's inscription is not the payout.
+Any number of operators can run pools. Each pool is bound to one vault for its whole life. Every indexer indexes every pool by the same rules, from chain data alone. No setting on an indexer changes a pool's state.
+
+An indexer MUST NOT hold a vault key.
+
+Graduated ÐLaunch coins do not become DXD pools. Their launch vault is their pool.
 
 ## 2. Trust
 
-Dogecoin has no covenant that can stop the vault key from spending the pool. An indexer MUST ignore a swap, an add, or a removal that does not match this spec. The key holder can still move the coins. Operators publish the vault address. Users can watch it.
+Dogecoin has no covenant. Whoever holds enough vault keys can move the vault's coins. DXD does not hide that. What it guarantees:
 
-A vault SHOULD publish its operator on chain with the `p:"vault"` attestation and the matching `/.well-known/dogecoin-vaults.json` (ÐLaunch spec section 7). Indexers expose it, and sites show "operated by" only when both sides agree.
+1. Reserves, credits, obligations and deliveries are derived from the chain alone. Two indexers that follow this spec agree on all of them.
+2. A pool cannot be opened on a vault without the vault's signature (§5.1).
+3. Every indexer can show what a vault owes next to what it holds (§10).
+4. With a multisig vault, no single key holder can pay out. Each cosigner checks a payout against its own indexer before it signs (§8).
 
-Graduated ÐLaunch coins do not become DXD pools. Their launch vault is the pool, so one pool's payouts never draw on another pool's funds. A DXD vault MUST NOT back more than the pools it lists.
+A vault SHOULD be a multisig whose keys are held by independent operators who each run their own indexer. Example: 2-of-3 across two venues and a cold key.
 
-This is the same class of trust as a launch treasury. It is not a two-party PSBT. DRC-20 and Doginal listings that use a PSDT are a different trade: both sides sign one transaction, and no vault is in the middle. DXD is the pool.
+DXD trades DOGE against a token. Token-to-token trades with no custodian belong on [DRC2.0](https://github.com/jonheaven/drc2.0) (DogeSwap), not here.
 
-## 3. Inscription
+## 3. Assets
 
-The body is JSON. Parsers MUST start at the first `{`. Bytes before that, including a leftover metaprotocol prefix, are ignored.
+| `protocol` | `genesis` | Reaches the vault by | Leaves the vault by | Vault types |
+| --- | --- | --- | --- | --- |
+| `doge` | `native` | an output to the vault in the op's own transaction | an ordinary output | any |
+| `dune` | `block:tx` of a 0xD0 Ðune | an edict to a vault output | a dunestone edict from vault inputs | any |
+| `drc20` | the deploy inscription id | a DRC-20 v1.1 transfer inscription sent to the vault | a transfer inscription sent from the vault | any |
+| `dt` | the ÐogeTreats id (ÐA `block:tx`, deploy txid, or inscription id) | a `t` send whose recipient is the vault | a `t` send with the vault as sender | single key only |
 
-`p` MUST be `dxd`, compared case-insensitively. `v` MUST be the string `1`.
+The canonical id of an asset is `{protocol}:{genesis}`, with `genesis` lowercased.
 
-A legacy body with `p` = `pair-v1` is accepted. Its ops `create`, `add`, `remove`, and `swap` map to `create-pool`, `add-liquidity`, `remove-liquidity`, and `swap`, with `fee_tier` 30.
+A ÐogeTreats recipient MUST be P2PKH, and its sender is the `vin[0]` key. A multisig vault therefore cannot hold Treats. A pool with a `dt` leg MUST have a single-key vault.
 
-`addr` MUST be 26 to 35 characters. Amounts MUST be base-10 integers, as strings or numbers. Ticks MUST be 1 to 64 characters. On `create-pool`, ticks are lowercased.
+Original `"D"` Dunes and Ðalkanes are not DXD assets.
 
-## 4. Assets and pool id
+Token amounts are integers in the token's smallest unit: Ðune base units, DRC-20 `amt × 10^dec`, ÐogeTreats base units. DOGE amounts are koinu.
 
-Each leg is an object:
+## 4. Vaults and signers
 
-| Field | Meaning |
-| --- | --- |
-| `protocol` | `doge`, `dt`, `dune`, or `drc20` |
-| `genesis` | The lane's anchor. Display ticker is not the identity. |
-| `tick` | Display only. Optional. |
+### 4.1 Vault
 
-`doge` genesis MUST be `native`. A Ðune genesis is `block:tx`. A ÐogeTreats genesis is a ÐA (`block:tx`), a deploy txid, or an inscription id. A DRC-20 genesis is the deploy inscription id.
+A vault is written as
 
-The canonical id is `{protocol}:{genesis}`, genesis lowercased.
+```json
+{"m":"2","keys":["02…","02…","03…"]}
+```
 
-The pool id is the two canonical ids sorted lexicographically and joined with `~`. Example: `doge:native~dune:6324238:6`.
+- `keys` are 33-byte compressed public keys in lowercase hex. They MUST be distinct and sorted ascending, and there are 1 to 15 of them. Any other spelling is invalid, so each vault has exactly one way to be written.
+- `m` is 1 to `n`, where `n` is the number of keys.
+- `m` = `n` = 1: the vault is the P2PKH address of the key (version byte `0x1e`).
+- Otherwise the redeem script is `OP_m <key 1> … <key n> OP_n OP_CHECKMULTISIG`, and the vault is its P2SH address (version byte `0x16`).
 
-Ðalkanes are not a DXD asset. A pool does not custody a `0xD1` parcel.
+The **vault script** is the scriptPubKey of that address.
+
+An operator SHOULD NOT reuse a vault address for anything else, such as a ÐLaunch vault or a v1 custody address. §8 rule 2 keeps a reused vault safe, but a shared address makes proof of reserves harder to read.
+
+### 4.2 Signed by
+
+A transaction is **signed by** address `A` when one of its inputs spends an output locked to `A`'s script and:
+
+- for P2PKH, the scriptSig is exactly `<sig> <pubkey>`, `hash160(pubkey)` is `A`'s hash, and the last byte of `sig` is `0x01`;
+- for P2SH, the scriptSig is `OP_0` followed by exactly `m` signatures and then the redeem script, the redeem script is a multisig of the form in §4.1 whose `hash160` is `A`'s hash, and the last byte of every signature is `0x01`.
+
+Consensus has already checked the signatures. An indexer checks only this shape.
+
+`0x01` is `SIGHASH_ALL`. A legacy `SIGHASH_ALL` signature commits to every input's outpoint. The inscription's input spends a P2SH commit whose hash commits to the body. So a signature on any other input of the reveal signs the body too.
+
+### 4.3 Operator
+
+Each vault key's P2PKH address MAY name its operator with an `OP_RETURN`:
+
+```text
+{"p":"vault","d":"doginals.lol"}
+```
+
+The transaction's `vin[0]` MUST be a P2PKH spend by that key, with `SIGHASH_ALL`. The payload uses the ÐogeTreats canonical wire: printable ASCII, no escapes, string values, exactly the keys `p` and `d`. `d` is a lowercase DNS name, or `""` to revoke. The latest attestation wins.
+
+The domain answers at `https://<d>/.well-known/dogecoin-vaults.json` with `{"vaults":["D…","9…"]}`, listing its key addresses and the vaults those keys are in. A site shows "operated by" a domain only when the chain and the domain agree. For a multisig, it shows each key's domain and `m of n`.
 
 ## 5. Operations
 
+### 5.0 Body
+
+The body is JSON. Parsers MUST start at the first `{`.
+
+- `p` MUST be `dxd`, compared case-insensitively. `v` MUST be the string `2`.
+- Every numeric value MUST be a base-10 string with no sign and no leading zeros (`"0"` is allowed). JSON numbers are invalid, because parsers lose precision above 2^53.
+- A body with a duplicate key is invalid. Unknown keys are ignored.
+- `addr` is a P2PKH or P2SH address that receives what the op owes. In a pool with a `dt` leg, `addr` MUST be P2PKH.
+- An op counts only if it is revealed at or above `H`. A multi-part inscription counts in the transaction that completes it.
+
+**Paid** means the sum of the reveal transaction's outputs whose script is the pool's vault script.
+
+A transaction that is signed by a pool's vault is a **vault transaction** for that pool. A vault transaction is never a deposit or a trade. In a vault transaction, only `create-pool` counts.
+
 ### 5.1 `create-pool`
 
-Required: `tick0`, `tick1`, `asset0`, `asset1`, `fee_tier`, `addr`.
+```json
+{"p":"dxd","v":"2","op":"create-pool",
+ "asset0":{"protocol":"doge","genesis":"native"},
+ "asset1":{"protocol":"dune","genesis":"6324238:6","tick":"WOW"},
+ "vault":{"m":"2","keys":["…","…","…"]},
+ "fee_tier":"30","delivery_fee":"50000000",
+ "creator_fee_bps":"0"}
+```
 
-`fee_tier` MUST be `30` or `100` (basis points taken on the way into the curve). Optional `creator_fee_bps` is capped at 100. Optional `nft_tick` marks an NFT pool.
+- Exactly one leg MUST be `doge`. `tick` is display only.
+- `fee_tier` MUST be `30` or `100`, in basis points. It goes to liquidity providers.
+- `delivery_fee` is in koinu, from 0 to 100,000,000 (1 Ð). The operator sets it to cover payout network fees (§5.7).
+- `creator_fee_bps` is 0 to 100. If it is above 0, `creator` MUST be an address.
+- The reveal transaction MUST be signed by the vault (§4.2). That is how a vault agrees to run the pool. Nobody can open a pool on someone else's vault.
 
-Creating a pool does not move reserves. Liquidity is a later `add-liquidity`.
+The **pool id** is
 
-### 5.2 `add-liquidity`
+```text
+{vault address}/{canonical id A}~{canonical id B}/{fee_tier}
+```
 
-Required: `pair_id`, `tick0`, `tick1`, `amt0`, `amt1`, `addr`. Optional `amt0_min` and `amt1_min` default to 0.
+with the two canonical ids sorted lexicographically. Example: `9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs/doge:native~dune:6324238:6/30`.
 
-The user pays `amt0` koinu to the vault on the reveal and edicts `amt1` of the token to the vault. The indexer credits liquidity shares only when both are present. Amounts MAY be pulled to the pool ratio. Unused payment is refunded to `addr`.
+The first valid `create-pool` for an id wins, and later ones are ignored. Different vaults can each run a pool on the same pair.
 
-The first liquidity locks 20 shares in the pool. Those shares MUST NOT be withdrawn.
+Creating a pool moves no reserves.
 
-### 5.3 `swap`
+### 5.2 Deposits
 
-Required: `pair_id`, `tick0`, `tick1`, `amt0`, `addr`. Optional `amt1_min` defaults to 0.
+Tokens reach a vault under their own protocol's rules, before the op that uses them or in the same transaction. The indexer records a **credit** for each `(vault, depositor, asset)`.
 
-`tick0` is the side the user pays. `amt0` is that amount. `amt1_min` is the least they will accept of the other side.
+- `dune`: the Ðunes the 0xD0 ledger puts on vault outputs in a transaction that is not a vault transaction. The amount is credited to the owners of the inputs that carried that Ðune, in input order, each up to what its own input carried. Any amount left over (for example, a mint straight to the vault) is credited to no one.
+- `drc20`: a transfer inscription whose transfer completes to the vault. The depositor is the address the DRC-20 ledger debits.
+- `dt`: a valid `t` send whose recipient is the vault. The depositor is the `t` sender.
 
-DOGE in: the koinu is on the reveal, paid to the vault. Token in: the token is edicted to the vault first. The other side is delivered afterward by the vault signer, to `addr`.
+In the same transaction, deposits are processed before ops. A credit is shared by every pool at that vault that has the asset.
 
-If the quote is below `amt1_min`, the swap does not run. A paying op that names `dxd` and `addr` but does not parse still refunds the payment it carried.
+### 5.3 `add-liquidity`
 
-### 5.4 `remove-liquidity`
+```json
+{"p":"dxd","v":"2","op":"add-liquidity","pool":"<id>",
+ "doge":"5000000000","token":"60000000",
+ "min_doge":"0","min_token":"0","addr":"D…"}
+```
 
-Required: `pair_id`, `tick0`, `tick1`, `liquidity`, `addr`. Optional `amt0_min` and `amt1_min` default to 0.
+- The reveal MUST be signed by `addr`. `addr` owns the shares and the credit that is spent.
+- Paid MUST be at least `doge`.
+- `addr`'s credit for the token MUST be at least `token`.
+- The amounts used follow §6.2. If they fall below `min_doge` or `min_token`, the op fails.
+- The unused token stays as credit. Unused DOGE is refunded (§5.7).
 
-Burns `liquidity` shares and owes both sides to `addr`, subject to the minimums. A pool marked locked at graduation MUST reject removal. ÐLaunch graduation LP is locked.
+### 5.4 `swap`
+
+```json
+{"p":"dxd","v":"2","op":"swap","pool":"<id>",
+ "pay":"doge","amt":"1000000000","min_out":"9800000","addr":"D…"}
+```
+
+`pay` is `doge` or `token`, the side the user gives. `amt` is how much.
+
+- `pay` = `doge`: paid MUST be at least `amt + delivery_fee`. No signature is needed.
+- `pay` = `token`: the reveal MUST be signed by `addr`, `addr`'s credit MUST be at least `amt`, and paid MUST be at least `delivery_fee`.
+- The quote follows §6.3. If `amount_out` is below `min_out`, the op fails. A failed swap spends no credit and refunds its DOGE (§5.7).
+- On success, the indexer owes `addr` `amount_out` of the other side.
+
+### 5.5 `remove-liquidity`
+
+```json
+{"p":"dxd","v":"2","op":"remove-liquidity","pool":"<id>",
+ "shares":"4999999000","min_doge":"0","min_token":"0","addr":"D…"}
+```
+
+- The reveal MUST be signed by `addr`, and `addr` MUST hold at least `shares`.
+- Paid MUST be at least `delivery_fee`.
+- Out amounts follow §6.4. Below a minimum, the op fails.
+- The indexer owes both amounts to `addr`.
+
+### 5.6 `refund`
+
+```json
+{"p":"dxd","v":"2","op":"refund","vault":"9…","asset":"dune:6324238:6","addr":"D…"}
+```
+
+Paid MUST be at least `delivery_fee` of some pool at that vault that has the asset. If more than one pool qualifies, use the lowest `delivery_fee`. The indexer owes `addr` all of `addr`'s credit for the asset at that vault, and the credit becomes zero. No signature is needed, because the tokens go back only to their depositor.
+
+### 5.7 Delivery fee and refunds
+
+Every op that creates an obligation pays the pool's `delivery_fee` in DOGE on its reveal. The fee stays at the vault and pays the payout's network fee. It is never part of a reserve.
+
+DOGE paid beyond what an op uses is refunded to `addr`, minus `delivery_fee` unless the op already paid it. A failed op refunds its paid amount minus `delivery_fee`. A refund of 0 or less creates nothing.
+
+If a body has `p` = `dxd` and `v` = `2`, names a valid `pool` and `addr`, and still fails to parse, its paid amount is refunded the same way. Otherwise DOGE paid to a vault without a valid op is a **stray**. Strays stay with the vault.
 
 ## 6. Curve
 
-Let `F = 10000`.
+`F = 10000`. `VENUE = 5`. All division floors.
 
-The amount that enters the product uses the pool fee tier `f` (`30` or `100`):
+### 6.1 Fees
+
+| Fee | Rate | Goes to |
+| --- | --- | --- |
+| Swap | `fee_tier` | Liquidity providers. It stays in the reserves. |
+| Venue | 5 bps | The vault's operators. It stays at the vault, outside the reserves. |
+| Creator | `creator_fee_bps` | `creator`. It accrues on the pool (§6.5). |
+| Delivery | `delivery_fee` | The vault's network-fee float. |
+
+Venue and creator fees are always taken in DOGE.
+
+### 6.2 Liquidity
+
+First deposit into an empty pool, with `d` DOGE and `t` token:
 
 ```text
-amount_in_for_k = amount_in * (F - f) / F
-amount_out = amount_in_for_k * reserve_out / (reserve_in + amount_in_for_k)
+total_shares = isqrt(d · t)          MUST be greater than 1000
+provider     = total_shares − 1000
 ```
 
-`amount_out` MUST be strictly less than `reserve_out`.
+The 1000 locked shares are counted in `total_shares` and belong to no one. This matches Uniswap V2's `MINIMUM_LIQUIDITY`.
 
-What is added to the input reserve is smaller. The protocol fee is 5 bps. A creator fee, if the pool has one, is at most 100 bps. Together they are skimmed from the input. The protocol fee is taken first. The rest of the skim is the creator fee. The input reserve increases by `amount_in` minus that skim. The output reserve decreases by `amount_out`.
+A later deposit, with reserves `D` and `T` and total shares `S`:
 
-## 7. Delivery
+```text
+opt_t = doge · T / D
+if opt_t ≤ token:  use (doge, opt_t)
+else:              use (token · D / T, token)
+minted = min(used_doge · S / D, used_token · S / T)     MUST be greater than 0
+```
 
-Indexing a swap records a debt. It does not broadcast the payout.
+### 6.3 Swap
 
-The signer builds the payout from the indexer's unsigned preparation, signs with the vault key, and broadcasts through Dogecoin Core. A relay that returns a txid the indexer cannot see is not delivery.
+With input reserve `R_in` and output reserve `R_out`:
 
-One transaction carries one `OP_RETURN`. A Ðune payout is a dunestone. A DOGE payout is a normal output. They are separate transactions when both would need their own message.
+```text
+k_in = amt · (F − fee_tier) / F
+out  = k_in · R_out / (R_in + k_in)        MUST be less than R_out
+skim_bps = VENUE + creator_fee_bps
+```
 
-## 8. What this is not
+`pay` = `doge`:
 
-DXD does not custody Ðalkanes. A Howl or Bork sale that should be atomic between two people is a PSDT: the seller signs their output and the DOGE they want, and the buyer adds a version `0x02` parcel. That trade does not pass through this vault.
+```text
+skim       = amt · skim_bps / F
+venue      = amt · VENUE / F
+creator    = skim − venue
+amount_out = out
+R_doge    += amt − skim
+R_token   −= out
+```
 
-The older ÐSwap vision (order books, emissions, ve-governance) is not this protocol.
+`pay` = `token`:
+
+```text
+skim       = out · skim_bps / F
+venue      = out · VENUE / F
+creator    = skim − venue
+amount_out = out − skim
+R_token   += amt
+R_doge    −= out
+```
+
+### 6.4 Remove
+
+```text
+doge_out  = shares · D / S
+token_out = shares · T / S
+```
+
+### 6.5 Creator fee
+
+Creator fees accrue on the pool in koinu. At the end of each block, if the accrued amount is at least 500,000,000 koinu (5 Ð), the indexer owes it all to `creator` and resets it to zero.
+
+## 7. Obligations
+
+An obligation is `(vault, recipient, asset, amount)`. Obligations come from swaps, removals, refunds and creator fees. Each one is ordered by block height, then position in the block, then the order in which its op created it.
+
+Obligations are part of the indexed state. Every indexer MUST agree on them.
+
+## 8. Signers
+
+A signer is a vault key holder. These rules bind signers, not indexers.
+
+1. Build a payout only from open obligations in your own indexer, and only once the transaction that created them has at least 3 confirmations.
+2. Use only vault UTXOs as inputs. An input may carry nothing (plain DOGE) or only the asset being delivered. Never spend a UTXO that carries an inscription or any other token, except the DRC-20 transfer inscription being delivered.
+3. Outputs are the deliveries, vault change, and at most one `OP_RETURN`. A Ðune delivery is `vout0` dunestone, `vout1` recipient, `vout2` vault change.
+4. A cosigner MUST check every output against open obligations in its own indexer, and MUST refuse to sign if any output does not match one.
+5. Never sign a second payout for an obligation while an earlier signed payout for it could still confirm.
+6. A broadcast is not a delivery. A payout is done when it confirms and §9 matches it.
+
+How cosigners pass a partially signed transaction to each other is outside this spec.
+
+## 9. Delivery
+
+In a vault transaction, what each recipient receives is matched against that recipient's open obligations at that vault for that asset, oldest first. An obligation can be settled in part. Anything beyond open obligations is a gift and creates no credit.
+
+What a recipient receives:
+
+- `doge`: the value of outputs to the recipient that carry no Ðunes and no inscription.
+- `dune`: what the 0xD0 ledger puts on the recipient's outputs in that transaction.
+- `drc20`: the amount of a transfer inscription that completes from the vault to the recipient.
+- `dt`: the amount of a valid `t` send from the vault to the recipient.
+
+## 10. Proof of reserves
+
+For each vault and asset, an indexer MUST expose:
+
+- **held**: what the asset's own ledger shows at the vault script;
+- **owed**: the reserves of every pool at the vault, plus open obligations, plus credits.
+
+`held` minus `owed` is the vault's surplus: venue fees, delivery fees, strays, and the DOGE float. A site SHOULD warn when `held` is less than `owed`.
+
+## 11. Activation and v1 pools
+
+From `H`:
+
+- A v1 `create-pool` is ignored.
+- v1 pools whose token is a Ðune keep v1 rules. Each one's vault is the custody address in the list the reference operator publishes before `H`. Indexers use that list for v1 pools and for nothing else.
+- v1 pools whose token is a DRC-20 or a ÐogeTreat accept only `remove-liquidity`. v1 moved those tokens inside the indexer's own ledger, which other indexers of those protocols never saw. v2 ends that.
+- To move liquidity, remove it from the v1 pool and add it to a v2 pool.
+
+## 12. Not in v2
+
+- Transferring LP shares.
+- NFT pools (the v1 `nft_tick` field).
+- Locked LP.
+- A time-locked exit for liquidity providers if a vault goes dark.
+- Routing through a DogeSwap pool.

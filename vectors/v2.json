@@ -1,0 +1,78 @@
+{
+  "vault_1of1": {
+    "type": "p2pkh",
+    "hash160": "751e76e8199196d454941c45d1b3a323f1433bd6",
+    "address": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+  },
+  "vault_2of3": {
+    "type": "p2sh",
+    "redeemScript": "52210279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f817982102c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee52102f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f953ae",
+    "hash160": "15fc0754e73eb85d1cbce08786fadb7320ecb8dc",
+    "address": "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs"
+  },
+  "pool_id": "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs/doge:native~dune:6324238:6/30",
+  "add_first": {
+    "doge": "100000000000",
+    "token": "1000000000",
+    "total_shares": "10000000000",
+    "locked": "1000",
+    "provider_shares": "9999999000"
+  },
+  "swap_doge_in": {
+    "reserve_doge": "100000000000",
+    "reserve_token": "1000000000",
+    "amount_in": "1000000000",
+    "fee_tier": "30",
+    "creator_bps": "0",
+    "result": {
+      "amount_in_for_k": "997000000",
+      "amount_out": "9871580",
+      "skim": "500000",
+      "venue_fee": "500000",
+      "creator_fee": "0",
+      "reserve_doge": "100999500000",
+      "reserve_token": "990128420"
+    }
+  },
+  "swap_token_in": {
+    "reserve_doge": "100000000000",
+    "reserve_token": "1000000000",
+    "amount_in": "10000000",
+    "fee_tier": "30",
+    "creator_bps": "50",
+    "result": {
+      "amount_in_for_k": "9970000",
+      "gross_out": "987158034",
+      "skim": "5429369",
+      "venue_fee": "493579",
+      "creator_fee": "4935790",
+      "amount_out": "981728665",
+      "reserve_doge": "99012841966",
+      "reserve_token": "1010000000"
+    }
+  },
+  "add_more": {
+    "reserve0": "100000000000",
+    "reserve1": "1000000000",
+    "total": "10000000000",
+    "amt0": "5000000000",
+    "amt1": "60000000",
+    "result": {
+      "used0": "5000000000",
+      "used1": "50000000",
+      "refund0": "0",
+      "refund1": "10000000",
+      "minted": "500000000"
+    }
+  },
+  "remove": {
+    "reserve0": "100000000000",
+    "reserve1": "1000000000",
+    "total": "10000000000",
+    "liquidity": "4999999000",
+    "result": {
+      "out0": "49999990000",
+      "out1": "499999900"
+    }
+  }
+}

@@ -1,16 +1,29 @@
 # DXD
 
-**Constant-product pools on Dogecoin.** The intent is a Doginals inscription (`p:"dxd"`). The DOGE and the tokens sit at a published vault address. An indexer updates the reserves. A separate signer delivers the payout.
+**Constant-product pools on Dogecoin, run by any number of operators.** The order is a Doginals inscription (`p:"dxd"`). The DOGE and the tokens sit at the pool's vault, which can be a single key or an m-of-n multisig. Every indexer updates the reserves from the chain alone. The vault's signers deliver the payout.
 
-DXD is a venue with a hot vault. It is not a covenant, and the program does not hold the coins. Anyone can recompute the reserves from the inscriptions and the vault's outputs. The key holder can still move those outputs. The trustworthy part is that the address, the curve, and the fee are public, and a second indexer can refuse a payout that does not match.
+DXD is a venue with a hot vault. It is not a covenant: whoever holds enough vault keys can move the coins. What makes it checkable is that a pool can't open without its vault's signature, every indexer computes the same reserves and debts, every indexer shows what each vault owes next to what it holds, and in a multisig vault each cosigner checks a payout against its own indexer before signing.
 
-Reference indexer: [dogex](https://github.com/jonheaven/dogex) (the rules in this repo are the ones that indexer implements). Normative text: [spec.md](spec.md).
+Normative text: [spec.md](spec.md) (v2). Pools created before activation: [legacy-v1.md](legacy-v1.md). Test vectors: [vectors/v2.json](vectors/v2.json), computed by [vectors/compute.mjs](vectors/compute.mjs).
+
+Reference indexer: [dogex](https://github.com/jonheaven/dogex). It implements v1 today; v2 is a draft.
 
 | | |
 | --- | --- |
-| Status | Launch draft. Live pools use this wire. |
+| Status | Launch draft (v2). v1 pools are live. |
 | Carrier | Doginals inscription, JSON body |
-| Marker | `p` = `dxd`, `v` = `1` |
+| Marker | `p` = `dxd`, `v` = `2` |
 | Curve | `x·y = k` |
-| Assets | DOGE, Ðunes, ÐogeTreats, DRC-20 |
+| Assets | DOGE against a Ðune, a ÐogeTreat, or a DRC-20 |
+| Vaults | Single key, or P2SH m-of-n multisig (single key for ÐogeTreats pools) |
 | License | [CC0 1.0](LICENSE) (public domain) |
+
+## Running pools on your own site
+
+1. Run an indexer that implements spec.md, or dogex.
+2. Choose vault keys. A multisig shared with another operator, plus a cold key, means no single server can drain a pool.
+3. Name your keys on chain with `{"p":"vault","d":"<your domain>"}` and list them at `/.well-known/dogecoin-vaults.json`.
+4. Open pools with `create-pool`, signed by the vault.
+5. Run a signer, kept off the indexer host, that pays open obligations under spec.md §8.
+
+Your pools and other operators' pools all show up in every indexer. You hold keys only for your own.
