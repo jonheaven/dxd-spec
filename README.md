@@ -20,6 +20,8 @@ Reference indexer: [dogex](https://github.com/jonheaven/dogex). It does not impl
 
 ## Running pools on your own site
 
+Step by step: [JOINING.md](JOINING.md).
+
 1. Run an indexer that implements spec.md, or dogex.
 2. Choose vault keys. A multisig shared with another operator, plus a cold key, means no single server can drain a pool.
 3. Name your keys on chain with `{"p":"vault","d":"<your domain>"}` and list them at `/.well-known/dogecoin-vaults.json`.
