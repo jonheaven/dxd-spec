@@ -106,7 +106,16 @@ Query: `height` (default: the indexer's tip).
 {"height": 6510300, "digest": "<sha256 hex>", "pools": 3, "openObligations": 2}
 ```
 
-`digest` is `sha256` over every pool, share balance, credit and open obligation at that height, each serialized as canonical JSON (keys sorted, no spaces) and sorted by key. Two indexers that follow the spec report the same digest at the same height.
+`digest` is `sha256` (hex, byte order as hashed) over every pool, share balance, credit and open obligation. Each item is its canonical JSON: object keys sorted, no whitespace, every number a string. The items are sorted by the keys below and joined with `\n`. The keys order the items; they are not hashed.
+
+| Key | JSON fields |
+| --- | --- |
+| `pool\|{id}` | `creator`, `creatorAccrued`, `creatorFeeBps`, `deliveryFee`, `feeTierBps`, `id`, `reserveDoge`, `reserveToken`, `token`, `totalShares`, `vault` |
+| `share\|{pool}\|{owner}` | `owner`, `pool`, `shares` |
+| `credit\|{vault}\|{depositor}\|{asset}` | `amount`, `asset`, `depositor`, `vault` |
+| `obligation\|{id}` | `amount`, `asset`, `id`, `recipient`, `settled`, `vault` |
+
+An indexer MAY serve only its tip, and answer any other `height` with `400` and its tip height. Two indexers that follow the spec report the same digest at the same height.
 
 ## Writes
 

@@ -40,7 +40,7 @@ DXD trades DOGE against a token. Token-to-token trades with no custodian belong 
 | `doge` | `native` | an output to the vault in the op's own transaction | an ordinary output | any |
 | `dune` | `block:tx` of a 0xD0 Ðune | an edict to a vault output | a dunestone edict from vault inputs | any |
 | `drc20` | the deploy inscription id | a DRC-20 v1.1 transfer inscription sent to the vault | a transfer inscription sent from the vault | any |
-| `dt` | the ÐogeTreats id (ÐA `block:tx`, deploy txid, or inscription id) | a `t` send whose recipient is the vault | a `t` send with the vault as sender | single key only |
+| `dt` | the ÐogeTreats ÐA, `block:tx` | a `t` send whose recipient is the vault | a `t` send with the vault as sender | single key only |
 
 The canonical id of an asset is `{protocol}:{genesis}`, with `genesis` lowercased.
 
@@ -101,10 +101,11 @@ The body is JSON. Parsers MUST start at the first `{`.
 - `p` MUST be `dxd`, compared case-insensitively. `v` MUST be the string `2`.
 - Every numeric value MUST be a base-10 string with no sign and no leading zeros (`"0"` is allowed). JSON numbers are invalid, because parsers lose precision above 2^53.
 - A body with a duplicate key is invalid. Unknown keys are ignored.
-- `addr` is a P2PKH or P2SH address that receives what the op owes. In a pool with a `dt` leg, `addr` MUST be P2PKH.
-- An op counts only if it is revealed at or above `H`. A multi-part inscription counts in the transaction that completes it.
+- `addr` is a P2PKH or P2SH address that receives what the op owes, in its exact base58 spelling. In a pool with a `dt` leg, `addr` MUST be P2PKH. An op whose `addr` is not valid does nothing and refunds nothing.
+- Required fields are listed with each op. `creator_fee_bps`, `min_doge` and `min_token` MAY be omitted and then mean `0`. `fee_tier`, `delivery_fee` and `min_out` MUST be present.
+- An op counts only if it is revealed at or above `H`. A multi-part inscription counts in the transaction that completes it. An inscription that lands in no output does not count.
 
-**Paid** means the sum of the reveal transaction's outputs whose script is the pool's vault script.
+**Paid** means the sum of the reveal transaction's outputs whose script is the pool's vault script. If one transaction reveals more than one op for the same vault, the first in inscription order gets all of it and the rest get `0`.
 
 A transaction that is signed by a pool's vault is a **vault transaction** for that pool. A vault transaction is never a deposit or a trade. In a vault transaction, only `create-pool` counts.
 
