@@ -2,7 +2,9 @@
 
 **Status:** Launch draft, wire version `2`. Not yet in the reference indexer.
 
-**Activation:** height `H`. Proposed: 6,510,000, the stack's shared upgrade height. `H` is fixed in this file when dogex ships v2. Pools created before `H` follow [legacy-v1.md](legacy-v1.md); §11 says what happens to them at `H`.
+**Activation:** height `H`. Proposed: 6,510,000, the stack's shared upgrade height. `H` is fixed in this file when dogex ships v2.
+
+This is the only DXD. Earlier test bodies (`v` = `1`, or `p` = `pair-v1`) are not DXD and are ignored at every height.
 
 The key words MUST, MUST NOT, SHOULD, and MAY are RFC 2119.
 
@@ -65,7 +67,7 @@ A vault is written as
 
 The **vault script** is the scriptPubKey of that address.
 
-An operator SHOULD NOT reuse a vault address for anything else, such as a ÐLaunch vault or a v1 custody address. §8 rule 2 keeps a reused vault safe, but a shared address makes proof of reserves harder to read.
+An operator SHOULD NOT reuse a vault address for anything else, such as a ÐLaunch vault. §8 rule 2 keeps a reused vault safe, but a shared address makes proof of reserves harder to read.
 
 ### 4.2 Signed by
 
@@ -318,19 +320,10 @@ For each vault and asset, an indexer MUST expose:
 
 `held` minus `owed` is the vault's surplus: venue fees, delivery fees, strays, and the DOGE float. A site SHOULD warn when `held` is less than `owed`.
 
-## 11. Activation and v1 pools
-
-From `H`:
-
-- A v1 `create-pool` is ignored.
-- v1 pools whose token is a Ðune keep v1 rules. Each one's vault is the custody address in the list the reference operator publishes before `H`. Indexers use that list for v1 pools and for nothing else.
-- v1 pools whose token is a DRC-20 or a ÐogeTreat accept only `remove-liquidity`. v1 moved those tokens inside the indexer's own ledger, which other indexers of those protocols never saw. v2 ends that.
-- To move liquidity, remove it from the v1 pool and add it to a v2 pool.
-
-## 12. Not in v2
+## 11. Not in v2
 
 - Transferring LP shares.
-- NFT pools (the v1 `nft_tick` field).
+- NFT pools.
 - Locked LP.
 - A time-locked exit for liquidity providers if a vault goes dark.
 - Routing through a DogeSwap pool.
