@@ -86,6 +86,18 @@ Query: `status` (`open`, `settled`, `all`), `recipient`, `limit`. Oldest first.
 {"obligations": [{"id": "<txid>:<n>", "recipient": "D…", "asset": "doge:native", "amount": "…", "settled": "…", "reason": "swap", "height": 6510200, "pool": "…"}]}
 ```
 
+### `GET /vaults/{address}/utxos`
+
+Every unspent output at the vault, whenever it was created, and what it carries. Signers check a packet's `inputs[].carries` against their own indexer's answer here instead of trusting the packet. `404` if the address is not a vault.
+
+```json
+{"vault": "D…", "height": 6510300, "seeded": true, "heldDoge": "<koinu>",
+ "utxos": [{"outpoint": "<txid>:<vout>", "value": "<koinu>", "carries": [{"asset": "drc20:<deploy id>", "amount": "…"}],
+            "plain": false, "treatsLock": false, "source": "indexed"}]}
+```
+
+`plain` is true when the output carries no Ðune, inscription or Treats lock. `source` is `indexed` (seen by the indexer) or `seed` (found at the address when it became a vault; not consensus state, re-checked with the node before use).
+
 ### `GET /credits/{address}`
 
 Deposits not yet used, per vault and asset.
@@ -121,7 +133,32 @@ An indexer MAY serve only its tip, and answer any other `height` with `400` and 
 
 ### `POST /payouts/prepare`
 
-Body: `{"vault": "9tSW…", "limit": 20}`. Builds an unsigned payout under spec §8 for that vault's oldest open obligations. The indexer holds no key. Returns a co-sign packet ([COSIGN.md](COSIGN.md)) with `purpose` = `payout`.
+Body: `{"vault": "9tSW…", "limit": 20}`. Builds an unsigned payout under spec §8 for that vault's oldest payable obligations. The indexer holds no key.
+
+```json
+{"packet": "dxdcosign1:…", "needsTransferInscription": [], "drc20LaneOff": false}
+```
+
+`packet` is a co-sign packet ([COSIGN.md](COSIGN.md)) with `purpose` = `payout`, or `null` when nothing can be paid now. The oldest buildable obligation picks the kind:
+
+| Kind | Layout |
+| --- | --- |
+| DOGE | plain vault inputs; one output per recipient (up to `limit`, oldest first); vault change last |
+| Ðune | plain + Ðune-carrying vault inputs; vout0 dunestone with its pointer at the vault change; vout1 the recipient; vout2 vault change |
+| `dt` | 1-of-1 vaults only. Plain vault inputs; vout0 `OP_RETURN` with the canonical Treats `t` op (`{"p":"dt","op":"t","t":"<lowercase tick>","a":"<int>","i":"<block:tx>"}`); vout1 the recipient (P2PKH), exactly 1,000,000 koinu; optional vout2 vault change |
+| `drc20` | vin0 a vault UTXO whose only content is a DRC-20 transfer inscription for exactly the amount owed; vout0 the recipient, with vin0's value; more plain inputs pay the fee; optional vault change last; no `OP_RETURN` |
+
+`dt` and `drc20` payouts each pay one obligation and are never batched.
+
+A DRC-20 payout needs a transfer inscription at the vault first. Each payable DRC-20 obligation without one is listed, oldest first, and does not block other kinds (it does hold back later obligations to the same recipient for the same asset):
+
+```json
+{"vault": "D…", "tick": "wuff", "amt": "12.5", "obligation": "<id>", "asset": "drc20:<deploy id>", "amount": "<base units>"}
+```
+
+Anyone can then inscribe `{"p":"drc-20","op":"transfer","tick":…,"amt":…}` with the reveal output at the vault; the vault's balance backs it and no vault key is needed. An entry has an `error` string instead when it cannot be served (the vault's available balance is short, or the token is unknown, in which case `tick` and `amt` are `null`). `drc20LaneOff` is true when the indexer skipped DRC-20 obligations because it does not index DRC-20.
+
+`409` with `{"error", "needsTransferInscription", "drc20LaneOff"}` when the chosen payout cannot be built.
 
 ### `POST /payouts/submit`
 
