@@ -4,7 +4,7 @@
 
 DXD is a venue with a hot vault. It is not a covenant: whoever holds enough vault keys can move the coins. What makes it checkable is that a pool can't open without its vault's signature, every indexer computes the same reserves and debts, every indexer shows what each vault owes next to what it holds, and in a multisig vault each cosigner checks a payout against its own indexer before signing.
 
-Normative text: [spec.md](spec.md). Test vectors: [vectors/v2.json](vectors/v2.json), computed by [vectors/compute.mjs](vectors/compute.mjs).
+Normative text: [spec.md](spec.md). Operators, verification and bad-actor defences: [OPERATORS.md](OPERATORS.md). Indexer API: [API.md](API.md). Multisig co-signing: [COSIGN.md](COSIGN.md). Test vectors: [vectors/v2.json](vectors/v2.json), computed by [vectors/compute.mjs](vectors/compute.mjs).
 
 Reference indexer: [dogex](https://github.com/jonheaven/dogex). It does not implement this spec yet.
 
