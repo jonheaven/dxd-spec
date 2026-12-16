@@ -27,7 +27,11 @@ The packet is JSON, base64url-encoded without padding, prefixed with `dxdcosign1
 - `tx` is the unsigned transaction, legacy serialization, every scriptSig empty.
 - `inputs` lists every input. `kind` is `vault` (signed by the vault's keys), `inscription` (the commit output of an inscription, already signed by its builder; `scriptSig` holds the full unlock), or `p2pkh` (`address` added; signed by that key, `scriptSig` holds it once signed).
 - `sigs` maps an input index to signatures by public key. Every signature MUST end in `0x01` (`SIGHASH_ALL`).
-- `expect` restates the outputs in words, so a signer can compare them with `tx` before signing.
+- `expect` restates the outputs, so a signer can compare them with `tx` before signing. Each entry has `asset` (canonical id) and `amount` (token base units) for what it delivers. Vault change has `"note":"change"` and no `amount`.
+- In a `payout`, each input also has `carries`: a list of `{"asset","amount"}` for every Ðune, DRC-20 transfer inscription or other inscription on that UTXO. An inscription with no token is `{"asset":"inscription:<id>","amount":"1"}`. A plain DOGE input has an empty list.
+- A Ðune payout's dunestone MUST point at the vault-change output, so leftover Ðunes return to the vault.
+
+`POST /api/dxd/payouts/prepare` returns `{"packet":"dxdcosign1:…"}`, or `{"packet":null}` when nothing is owed.
 
 ## 2. Signing
 
