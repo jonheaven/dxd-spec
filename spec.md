@@ -1,8 +1,8 @@
 # DXD specification
 
-**Status:** Launch draft, wire version `2`. Not yet in the reference indexer.
+**Status:** Launch draft, wire version `2`.
 
-**Activation:** height `H`. Proposed: 6,510,000, the stack's shared upgrade height. `H` is fixed in this file when dogex ships v2.
+**Activation:** height `H` = **6,510,000** on mainnet, the stack's shared upgrade height. dogex uses 6,510,000 (`DXD_MAINNET`, override `DOGEX_DXD_V2_HEIGHT`).
 
 This is the only DXD. Earlier test bodies (`v` = `1`, or `p` = `pair-v1`) are not DXD and are ignored at every height.
 
