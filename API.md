@@ -112,13 +112,17 @@ Every attested key the indexer knows: `{"keys": [{"address": "D…", "domain": "
 
 ### `GET /fingerprint`
 
-Query: `height` (default: the indexer's tip).
+Query: `height` (default: the indexer's tip), `vault` (optional).
 
 ```json
-{"height": 6510300, "digest": "<sha256 hex>", "pools": 3, "openObligations": 2}
+{"height": 6510300, "tip": 6510302, "digest": "<sha256 hex>", "pools": 3, "openObligations": 2}
 ```
 
-`digest` is `sha256` (hex, byte order as hashed) over every pool, share balance, credit and open obligation. Each item is its canonical JSON: object keys sorted, no whitespace, every number a string. The items are sorted by the keys below and joined with `\n`. The keys order the items; they are not hashed.
+`digest` is `sha256` (hex, byte order as hashed) over every pool, share balance, credit and open obligation after block `height`.
+
+- **Items.** Each item is its canonical JSON: object keys sorted, no whitespace, every number a string, and a missing `creator` as `null`.
+- **Order.** The items are sorted by the keys below and joined with `\n`. The keys order the items; they are not hashed.
+- **Empty state.** With no items, the digest is `sha256("")` = `e3b0c442…b855`.
 
 | Key | JSON fields |
 | --- | --- |
@@ -127,7 +131,19 @@ Query: `height` (default: the indexer's tip).
 | `credit\|{vault}\|{depositor}\|{asset}` | `amount`, `asset`, `depositor`, `vault` |
 | `obligation\|{id}` | `amount`, `asset`, `id`, `recipient`, `settled`, `vault` |
 
-An indexer MAY serve only its tip, and answer any other `height` with `400` and its tip height. Two indexers that follow the spec report the same digest at the same height.
+Share rows with zero shares and fully settled obligations are not items.
+
+**Per vault.** With `vault`, the digest is the same hash over that vault's items only:
+- its pools;
+- the shares of those pools;
+- the credits at it;
+- the open obligations it owes.
+
+A cosigner only needs to agree with the other cosigners on the vaults it signs for. An indexer that does not index every asset can still check those vaults, as long as it indexes the assets they hold. A vault with no items has the empty digest.
+
+**History.** An indexer SHOULD answer any `height` up to its tip. Two indexers rarely sit at the same tip, so they compare at a height both have passed. dogex records the fingerprint after every block that changes DXD state, and serves the latest record at or below `height`. An indexer MAY serve only its tip, and answer any other `height` with `400` and its tip height.
+
+Two indexers that follow the spec report the same digest at the same height. Test vector: `vectors/v2.json` → `fingerprint` (the items, the whole digest, the empty digest and each vault's digest).
 
 ## Writes
 

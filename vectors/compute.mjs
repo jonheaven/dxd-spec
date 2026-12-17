@@ -1,4 +1,5 @@
-// Computes the DXD v2 test vectors in v2.json (spec.md §4 vaults, §5.1 pool id, §6 curve).
+// Computes the DXD v2 test vectors in v2.json (spec.md §4 vaults, §5.1 pool id, §6 curve,
+// API.md fingerprint).
 // Run: node vectors/compute.mjs > vectors/v2.json
 // The keys are the public keys of private keys 1, 2 and 3. Never fund them.
 import { createHash } from 'node:crypto';
@@ -88,5 +89,28 @@ const total = addFirst(rd, rt).total_shares;
 out.add_more = { reserve0: rd, reserve1: rt, total, amt0: 5_000_000_000n, amt1: 60_000_000n,
   result: addMore(rd, rt, total, 5_000_000_000n, 60_000_000n) };
 out.remove = { reserve0: rd, reserve1: rt, total, liquidity: 4_999_999_000n, result: remove(rd, rt, total, 4_999_999_000n) };
+
+// API.md fingerprint: canonical JSON (keys sorted, no whitespace, numbers as strings),
+// items sorted by key, joined by \n, sha256 hex. A vault's digest uses only its own items.
+const canon = (v) =>
+  v === null ? 'null'
+  : Array.isArray(v) ? `[${v.map(canon).join(',')}]`
+  : typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(',')}}`
+  : JSON.stringify(v);
+const fpItems = {
+  'pool|9VaultA/doge:native~dune:6400000:7/30': { vault: '9VaultA', item: { id: '9VaultA/doge:native~dune:6400000:7/30', vault: '9VaultA', token: 'dune:6400000:7', feeTierBps: '30', deliveryFee: '1000000', creatorFeeBps: '0', creator: null, reserveDoge: '1000000000', reserveToken: '5000', totalShares: '70710', creatorAccrued: '0' } },
+  'share|9VaultA/doge:native~dune:6400000:7/30|DOwner': { vault: '9VaultA', item: { pool: '9VaultA/doge:native~dune:6400000:7/30', owner: 'DOwner', shares: '70710' } },
+  'credit|9VaultA|DDepositor|doge:native': { vault: '9VaultA', item: { vault: '9VaultA', depositor: 'DDepositor', asset: 'doge:native', amount: '250000000' } },
+  'pool|DVaultB/doge:native~bones:1:0/100': { vault: 'DVaultB', item: { id: 'DVaultB/doge:native~bones:1:0/100', vault: 'DVaultB', token: 'bones:1:0', feeTierBps: '100', deliveryFee: '2000000', creatorFeeBps: '25', creator: 'DCreator', reserveDoge: '500000000', reserveToken: '800000000', totalShares: '632455532', creatorAccrued: '1200' } },
+  'obligation|aa:0': { vault: 'DVaultB', item: { id: 'aa:0', vault: 'DVaultB', recipient: 'DRecipient', asset: 'doge:native', amount: '100000000', settled: '40000000' } },
+};
+const digest = (keys) => createHash('sha256').update(keys.sort().map((k) => canon(fpItems[k].item)).join('\n')).digest('hex');
+const allKeys = Object.keys(fpItems);
+out.fingerprint = {
+  items: Object.fromEntries(allKeys.sort().map((k) => [k, canon(fpItems[k].item)])),
+  digest: digest([...allKeys]),
+  empty: digest([]),
+  vaults: Object.fromEntries(['9VaultA', 'DVaultB'].map((v) => [v, digest(allKeys.filter((k) => fpItems[k].vault === v))])),
+};
 
 console.log(JSON.stringify(out, (k, v) => (typeof v === 'bigint' ? v.toString() : v), 2));

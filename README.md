@@ -6,7 +6,7 @@ DXD is a venue with a hot vault. It is not a covenant: whoever holds enough vaul
 
 Normative text: [spec.md](spec.md). Operators, verification and bad-actor defences: [OPERATORS.md](OPERATORS.md). Indexer API: [API.md](API.md). Multisig co-signing: [COSIGN.md](COSIGN.md). Test vectors: [vectors/v2.json](vectors/v2.json), computed by [vectors/compute.mjs](vectors/compute.mjs).
 
-Reference indexer: [dogex](https://github.com/jonheaven/dogex), which implements DXD v2 from mainnet block 6,510,000.
+Reference indexer: dogex, which implements DXD v2 from mainnet block 6,510,000. Its source opens at the open-source launch. Any indexer that implements spec.md and reproduces `vectors/v2.json` is a full peer (see [JOINING.md](JOINING.md)).
 
 | | |
 | --- | --- |

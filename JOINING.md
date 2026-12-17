@@ -4,16 +4,38 @@ A checklist for a site that wants to run DXD pools, read every other operator's 
 
 ## 1. Index
 
-Run an indexer that implements spec.md. The quickest route is [dogex](https://github.com/jonheaven/dogex) with Dogecoin Core next to it. Set the same activation heights as the other operators (`DOGEX_DXD_V2_HEIGHT`).
+You need your own indexer. Nobody is asked to trust ours. Two routes:
 
-Check that you agree with another operator:
+- **Your own indexer.** Implement [spec.md](spec.md) inside the indexer you already run.
+- **dogex.** The reference indexer, run next to Dogecoin Core. Its source opens at the open-source launch.
+
+**What your indexer must follow.** DXD reads ledgers it does not define. For every asset a vault you sign for holds, your indexer must follow that asset's ledger exactly as its spec says:
+
+| Asset | Ledger your indexer needs |
+| --- | --- |
+| `doge` | plain outputs: nothing extra |
+| `drc20` | DRC-20 v1.1 balances and transfer inscriptions |
+| `dune` | the 0xD0 Ðunes ledger |
+| `dt` | ÐogeTreats `t` sends |
+| `bones` | the Bones ledger (bones-ord rules) |
+
+A vault that holds only DOGE and one DRC-20 needs only the DRC-20 ledger. Any difference in a token ledger shows up as a different fingerprint, so you find it before a payout.
+
+**Activation heights.** Use the ones in spec.md. A height spec.md does not name yet (Bones pools) means off.
+
+**Check your indexer:**
+
+1. **Before you go live, run the vectors.** `vectors/v2.json` covers vault addresses, pool ids, the curve and the fingerprint (items, digests, per-vault digests). Your code must reproduce every value.
+2. **Then compare with another operator, at a height you have both passed:**
 
 ```text
-GET https://<your indexer>/api/dxd/fingerprint?height=<h>
-GET https://<their indexer>/api/dxd/fingerprint?height=<h>
+GET https://<your indexer>/api/dxd/fingerprint?height=<h>&vault=<vault you co-sign>
+GET https://<their indexer>/api/dxd/fingerprint?height=<h>&vault=<vault you co-sign>
 ```
 
-The digests must match. If they don't, stop and compare pools, credits and obligations before anything else. A disagreement is a bug in one of the indexers.
+The digests must match. Leave out `vault` to compare the whole state.
+
+If they don't match, stop and compare that vault's pools, shares, credits and obligations before anything else. A disagreement is a bug in one of the indexers. The fingerprint is defined by the spec, not by any database, so a Postgres indexer and a RocksDB indexer agree byte for byte when both are right.
 
 ## 2. Keys
 
@@ -47,7 +69,16 @@ Fund the vault with a little DOGE for payout network fees. Then create a pool at
 
 ## 6. Run a signer
 
-The signer pays what the vault owes. command.dog's signer:
+The signer pays what the vault owes. Every signer checks every payout against **its own** indexer before signing (spec §8). With a 2-of-3 vault, a payout goes out once two signers agree.
+
+**Option A: command.dog's signer, pointed at your indexer.** It reads these routes from API.md:
+- `GET /api/dxd/vaults/{address}`
+- `GET /api/dxd/vaults/{address}/utxos`
+- `GET /api/dxd/vaults/{address}/obligations`
+- `GET /api/dxd/fingerprint`
+- for a vault with a Bones pool, also `GET /api/bones/output/{txid}/{vout}` (`{"balances":[{"id","amount"}]}`)
+
+Any indexer that serves those works.
 
 ```text
 COMMAND_DOG_DXD_SIGNER_WIF=<your key>          signer host only
@@ -56,7 +87,7 @@ COMMAND_DOG_DXD_INDEXER=http://127.0.0.1:8080  your own indexer
 COMMAND_DOG_DXD_COSIGN_RELAY=https://doginals.lol
 ```
 
-Each signer checks every payout against its own indexer before signing (spec §8). With a 2-of-3 vault, a payout goes out once two signers agree.
+**Option B: your own signer.** Follow spec §8 and the packet format in [COSIGN.md](COSIGN.md). The relay only passes packets between cosigners. It never sees a key, and no cosigner has to run our code.
 
 ## 7. Show pools on your site
 

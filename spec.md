@@ -41,6 +41,7 @@ DXD trades DOGE against a token. Token-to-token trades with no custodian belong 
 | `dune` | `block:tx` of a 0xD0 Ðune | an edict to a vault output | a dunestone edict from vault inputs | any |
 | `drc20` | the deploy inscription id | a DRC-20 v1.1 transfer inscription sent to the vault | a transfer inscription sent from the vault | any |
 | `dt` | the ÐogeTreats ÐA, `block:tx` | a `t` send whose recipient is the vault | a `t` send with the vault as sender | single key only |
+| `bones` | the bone id `block:tx` (BONE is `1:0`) | bones the Bones ledger puts on a vault output | a keepsake (`OP_RETURN OP_14`) transfer from vault inputs | any |
 
 The canonical id of an asset is `{protocol}:{genesis}`, with `genesis` lowercased.
 
@@ -48,7 +49,9 @@ A ÐogeTreats recipient MUST be P2PKH, and its sender is the `vin[0]` key. A mul
 
 Original `"D"` Dunes and Ðalkanes are not DXD assets.
 
-Token amounts are integers in the token's smallest unit: Ðune base units, DRC-20 `amt × 10^dec`, ÐogeTreats base units. DOGE amounts are koinu.
+`bones` is Bones (the Relics protocol on Dogecoin, bones-ord rules). Its ledger is the `bones` side-lane: balances on outpoints, keepsakes in `OP_RETURN OP_14` outputs. The genesis is the bone id with no leading zeros and a block of at least 1, so BONE's canonical id is `bones:1:0`. Bones pools activate separately, at `DOGEX_DXD_BONES_HEIGHT`; until a height is set (on every network, regtest included) a `bones` `create-pool` is ignored and bones that reach or leave a vault count for nothing. Bones-bearing vault coins are never plain DOGE, at every height (§8).
+
+Token amounts are integers in the token's smallest unit: Ðune base units, DRC-20 `amt × 10^dec`, ÐogeTreats base units, Bones base units (8 decimals). DOGE amounts are koinu.
 
 ## 4. Vaults and signers
 
@@ -145,6 +148,7 @@ Tokens reach a vault under their own protocol's rules, before the op that uses t
 - `dune`: the Ðunes the 0xD0 ledger puts on vault outputs in a transaction that is not a vault transaction. The amount is credited to the owners of the inputs that carried that Ðune, in input order, each up to what its own input carried. Any amount left over (for example, a mint straight to the vault) is credited to no one.
 - `drc20`: a transfer inscription whose transfer completes to the vault. The depositor is the address the DRC-20 ledger debits.
 - `dt`: a valid `t` send whose recipient is the vault. The depositor is the `t` sender.
+- `bones`: what the Bones ledger nets to the vault address for that bone in a transaction that is not a vault transaction. The depositor is the one non-vault address whose net movement of that bone in the transaction is a spend. If no such address, or more than one, spent that bone in the transaction, the bones are a donation and are credited to no one. An indexer reads this from the Bones ledger's per-transaction events, so it does not depend on the inputs' outpoint rows still existing. A transaction that pays or is signed by a vault with a `bones` pool waits until the Bones ledger has indexed its block.
 
 In the same transaction, deposits are processed before ops. A credit is shared by every pool at that vault that has the asset.
 
@@ -293,8 +297,8 @@ Obligations are part of the indexed state. Every indexer MUST agree on them.
 A signer is a vault key holder. These rules bind signers, not indexers.
 
 1. Build a payout only from open obligations in your own indexer, and only once the transaction that created them has at least 3 confirmations.
-2. Use only vault UTXOs as inputs. An input may carry nothing (plain DOGE) or only the asset being delivered. Never spend a UTXO that carries an inscription or any other token, except the DRC-20 transfer inscription being delivered.
-3. Outputs are the deliveries, vault change, and at most one `OP_RETURN`. A Ðune delivery is `vout0` dunestone, `vout1` recipient, `vout2` vault change.
+2. Use only vault UTXOs as inputs. An input may carry nothing (plain DOGE) or only the asset being delivered. Never spend a UTXO that carries an inscription or any other token, except the DRC-20 transfer inscription being delivered. A UTXO that holds any bones is never plain DOGE, at every height: with no keepsake its bones would move to the first non-`OP_RETURN` output.
+3. Outputs are the deliveries, vault change, and at most one `OP_RETURN`. A Ðune delivery is `vout0` dunestone, `vout1` recipient, `vout2` vault change. A Bones delivery is `vout0` keepsake with exactly one transfer of a non-zero amount of one bone to `vout1` and pointer `vout2` (no other field or flag), `vout1` recipient, `vout2` vault change, which gets the bones the inputs carry beyond the transfer. Its inputs carry only that bone and plain DOGE.
 4. A cosigner MUST check every output against open obligations in its own indexer, and MUST refuse to sign if any output does not match one.
 5. Never sign a second payout for an obligation while an earlier signed payout for it could still confirm.
 6. A broadcast is not a delivery. A payout is done when it confirms and §9 matches it.
@@ -307,7 +311,8 @@ In a vault transaction, what each recipient receives is matched against that rec
 
 What a recipient receives:
 
-- `doge`: the value of outputs to the recipient that carry no Ðunes and no inscription.
+- `doge`: the value of outputs to the recipient that carry no Ðunes, no bones and no inscription. A Bones output is one a keepsake transfer, claim or pointer names, or the first non-`OP_RETURN` output when there is no keepsake, in a transaction that moved bones.
+- `bones`: what the Bones ledger nets to the recipient for that bone, counting no more in total than the vault's own net spend of that bone in the transaction.
 - `dune`: what the 0xD0 ledger puts on the recipient's outputs in that transaction.
 - `drc20`: the amount of a transfer inscription that completes from the vault to the recipient.
 - `dt`: the amount of a valid `t` send from the vault to the recipient.

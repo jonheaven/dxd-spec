@@ -74,5 +74,20 @@
       "out0": "49999990000",
       "out1": "499999900"
     }
+  },
+  "fingerprint": {
+    "items": {
+      "credit|9VaultA|DDepositor|doge:native": "{\"amount\":\"250000000\",\"asset\":\"doge:native\",\"depositor\":\"DDepositor\",\"vault\":\"9VaultA\"}",
+      "obligation|aa:0": "{\"amount\":\"100000000\",\"asset\":\"doge:native\",\"id\":\"aa:0\",\"recipient\":\"DRecipient\",\"settled\":\"40000000\",\"vault\":\"DVaultB\"}",
+      "pool|9VaultA/doge:native~dune:6400000:7/30": "{\"creator\":null,\"creatorAccrued\":\"0\",\"creatorFeeBps\":\"0\",\"deliveryFee\":\"1000000\",\"feeTierBps\":\"30\",\"id\":\"9VaultA/doge:native~dune:6400000:7/30\",\"reserveDoge\":\"1000000000\",\"reserveToken\":\"5000\",\"token\":\"dune:6400000:7\",\"totalShares\":\"70710\",\"vault\":\"9VaultA\"}",
+      "pool|DVaultB/doge:native~bones:1:0/100": "{\"creator\":\"DCreator\",\"creatorAccrued\":\"1200\",\"creatorFeeBps\":\"25\",\"deliveryFee\":\"2000000\",\"feeTierBps\":\"100\",\"id\":\"DVaultB/doge:native~bones:1:0/100\",\"reserveDoge\":\"500000000\",\"reserveToken\":\"800000000\",\"token\":\"bones:1:0\",\"totalShares\":\"632455532\",\"vault\":\"DVaultB\"}",
+      "share|9VaultA/doge:native~dune:6400000:7/30|DOwner": "{\"owner\":\"DOwner\",\"pool\":\"9VaultA/doge:native~dune:6400000:7/30\",\"shares\":\"70710\"}"
+    },
+    "digest": "6cc9628f7bdcd36675e0d317e6edbf10a3c35e32fbdbc39cf8c4fdb06e8b546c",
+    "empty": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vaults": {
+      "9VaultA": "4ad3396bbf55ac92e17e86fc9aaefc5f39a0ae05d9b1caa41ef6eca19c282cdb",
+      "DVaultB": "ab018e88d7040154012387ee1a969f4e5e7e16a9f7692887a5c248d0e4a8cccf"
+    }
   }
 }
