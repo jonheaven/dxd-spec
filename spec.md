@@ -110,9 +110,11 @@ The body is JSON. Parsers MUST start at the first `{`.
 - Required fields are listed with each op. `creator_fee_bps`, `min_doge` and `min_token` MAY be omitted and then mean `0`. `fee_tier`, `delivery_fee` and `min_out` MUST be present.
 - An op counts only if it is revealed at or above `H`. A multi-part inscription counts in the transaction that completes it. An inscription that lands in no output does not count.
 
-**Paid** means the sum of the reveal transaction's outputs whose script is the pool's vault script. If one transaction reveals more than one op for the same vault, the first in inscription order gets all of it and the rest get `0`.
+**Paid** means the sum of the reveal transaction's outputs whose script is the pool's vault script. Only vaults known before the transaction count (a vault becomes known with its first `create-pool`). If one transaction reveals more than one op for the same vault, the first op in inscription order that names a known pool or vault at it takes all of it and the rest get `0`. It keeps it even if it then does nothing (an invalid `addr`, a `refund` with no pool for the asset): that DOGE is a stray.
 
-A transaction that is signed by a pool's vault is a **vault transaction** for that pool. A vault transaction is never a deposit or a trade. In a vault transaction, only `create-pool` counts.
+A transaction that is signed by a pool's vault (§4.2) is a **vault transaction** for that pool. A vault transaction is never a deposit or a trade. In a vault transaction, only `create-pool` counts. This holds for a vault created earlier in the same transaction too.
+
+**Dust floor.** No DOGE obligation is ever smaller than 100,000 koinu (0.001 Ð), because a smaller output never relays. A refund below it is not owed (the DOGE is a stray). A `swap` with `pay` = `token`, or a `remove-liquidity`, whose DOGE out is above 0 and below it fails.
 
 ### 5.1 `create-pool`
 
@@ -152,7 +154,9 @@ Tokens reach a vault under their own protocol's rules, before the op that uses t
 - `dt`: a valid `t` send whose recipient is the vault. The depositor is the `t` sender.
 - `bones`: what the Bones ledger nets to the vault address for that bone in a transaction that is not a vault transaction. The depositor is the one non-vault address whose net movement of that bone in the transaction is a spend. If no such address, or more than one, spent that bone in the transaction, the bones are a donation and are credited to no one. An indexer reads this from the Bones ledger's per-transaction events, so it does not depend on the inputs' outpoint rows still existing. A transaction that pays or is signed by a vault with a `bones` pool waits until the Bones ledger has indexed its block.
 
-In the same transaction, deposits are processed before ops. A credit is shared by every pool at that vault that has the asset.
+In the same transaction, deposits are processed before ops, so an op can spend a credit its own transaction made. A credit is shared by every pool at that vault that has the asset.
+
+A deposit counts only at a vault known before the transaction, only in a transaction that vault did not sign, and only for an asset that some pool at that vault already has. Anything else that reaches a vault is a stray: it is credited to no one and never refunded by the indexer.
 
 ### 5.3 `add-liquidity`
 
@@ -179,7 +183,7 @@ In the same transaction, deposits are processed before ops. A credit is shared b
 
 - `pay` = `doge`: paid MUST be at least `amt + delivery_fee`. No signature is needed.
 - `pay` = `token`: the reveal MUST be signed by `addr`, `addr`'s credit MUST be at least `amt`, and paid MUST be at least `delivery_fee`.
-- The quote follows §6.3. If `amount_out` is below `min_out`, the op fails. A failed swap spends no credit and refunds its DOGE (§5.7).
+- The quote follows §6.3. If `amount_out` is 0 or below `min_out`, the op fails. A failed swap spends no credit and refunds its DOGE (§5.7).
 - On success, the indexer owes `addr` `amount_out` of the other side.
 
 ### 5.5 `remove-liquidity`
@@ -286,11 +290,13 @@ token_out = shares · T / S
 
 ### 6.5 Creator fee
 
-Creator fees accrue on the pool in koinu. At the end of each block, if the accrued amount is at least 500,000,000 koinu (5 Ð), the indexer owes it all to `creator` and resets it to zero.
+Creator fees accrue on the pool in koinu. At the end of each block, for each pool whose creator fee grew in that block, in pool id order (byte order), if the accrued amount is at least 500,000,000 koinu (5 Ð), the indexer owes it all to `creator` and resets it to zero.
 
 ## 7. Obligations
 
-An obligation is `(vault, recipient, asset, amount)`. Obligations come from swaps, removals, refunds and creator fees. Each one is ordered by block height, then position in the block, then the order in which its op created it.
+An obligation is `(vault, recipient, asset, amount, settled)`. Obligations come from swaps, removals, refunds and creator fees. Each one is ordered by block height, then position in the block, then `n`, the order in which its transaction created it (counting from 0 across all ops of the transaction). Its id is `{txid}:{n}`. A creator-fee obligation has id `c{height}:{n}`, with `n` counting from 0 in the block, and sorts after every transaction of its block.
+
+Within one op, obligations are created in this order: `swap` owes `amount_out`, then the DOGE refund; `remove-liquidity` owes DOGE, then the token, then the refund; `refund` owes the credit, then the DOGE refund.
 
 Obligations are part of the indexed state. Every indexer MUST agree on them.
 
@@ -309,11 +315,15 @@ How cosigners pass a partially signed transaction to each other is outside this 
 
 ## 9. Delivery
 
-In a vault transaction, what each recipient receives is matched against that recipient's open obligations at that vault for that asset, oldest first. An obligation can be settled in part. Anything beyond open obligations is a gift and creates no credit.
+In a vault transaction, what each recipient receives is matched against that recipient's open obligations at that vault for that asset, oldest first. An obligation can be settled in part. Anything beyond open obligations is a gift and creates no credit. Outputs to the vault itself are change and count for no one.
+
+A transaction signed by two or more known vaults delivers nothing: signers never spend two vaults in one transaction.
+
+This is **the vault that delivers** rule: an obligation is done only when a confirmed vault transaction shows it, never when a payout is built, signed or broadcast. An indexer never trusts an operator's word that it paid.
 
 What a recipient receives:
 
-- `doge`: the value of outputs to the recipient that carry no Ðunes, no bones and no inscription. A Bones output is one a keepsake transfer, claim or pointer names, or the first non-`OP_RETURN` output when there is no keepsake, in a transaction that moved bones.
+- `doge`: the value of outputs to the recipient that carry no Ðunes, no bones and no inscription. The DOGE on a Ðune-carrying output is postage and settles nothing. A Bones output is one a keepsake transfer, claim or pointer names, or the first non-`OP_RETURN` output when there is no keepsake, in a transaction that moved bones.
 - `bones`: what the Bones ledger nets to the recipient for that bone, counting no more in total than the vault's own net spend of that bone in the transaction.
 - `dune`: what the 0xD0 ledger puts on the recipient's outputs in that transaction.
 - `drc20`: the amount of a transfer inscription that completes from the vault to the recipient.
@@ -326,7 +336,24 @@ For each vault and asset, an indexer MUST expose:
 - **held**: what the asset's own ledger shows at the vault script;
 - **owed**: the reserves of every pool at the vault, plus open obligations, plus credits.
 
-`held` minus `owed` is the vault's surplus: venue fees, delivery fees, strays, and the DOGE float. A site SHOULD warn when `held` is less than `owed`.
+`held` minus `owed` is the vault's surplus: venue fees, delivery fees, strays, and the DOGE float. A site SHOULD warn when `held` is less than `owed`. [OPERATORS.md](OPERATORS.md) §4 says when a vault is marked late, stalled or insolvent.
+
+## 10a. State order and reorgs
+
+Per block, in block order, per transaction:
+
+1. Which known vaults signed it (§4.2), and what it paid each known vault.
+2. Deposits (§5.2).
+3. Ops, in inscription order (§5.1–§5.7).
+4. Deliveries (§9), if exactly one known vault signed it.
+
+Then, at the end of the block, creator fees (§6.5). State inside a block is live: a later transaction sees every change an earlier one made.
+
+On a reorg an indexer undoes the block's changes exactly: pools, shares, credits, obligations and settlements return to what they were before it. State is a function of the chain alone.
+
+## 10b. Conformance
+
+[reference/dxd.mjs](reference/dxd.mjs) is this spec in executable form and [vectors/conformance.json](vectors/conformance.json) decides disputes. `npm test` runs both, and also checks [vectors/v2.json](vectors/v2.json), which an independent script computes. The state digest is the API.md fingerprint (`stateDigest` in the reference). dogex runs the `parse` vectors against its real parser (`parse_matches_the_shared_vectors`); running the scenarios through its block engine is the next step (docs/IMPLEMENTERS.md §5). See [docs/IMPLEMENTERS.md](docs/IMPLEMENTERS.md).
 
 ## 11. Not in v2
 

@@ -1,0 +1,14 @@
+{
+  "name": "dxd-spec",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ÐXÐ (DXD) v2 spec, reference ledger and test vectors",
+  "scripts": {
+    "test": "node --test reference/",
+    "vectors": "node vectors/build.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -6,7 +6,7 @@ Any number of operators can run pools. The order is a Doginals inscription (`p:"
 
 DXD is a venue with a hot vault. It is not a covenant: whoever holds enough vault keys can move the coins. What makes it checkable is that a pool can't open without its vault's signature, every indexer computes the same reserves and debts, every indexer shows what each vault owes next to what it holds, and in a multisig vault each cosigner checks a payout against its own indexer before signing.
 
-Normative text: [spec.md](spec.md). Operators, verification and bad-actor defences: [OPERATORS.md](OPERATORS.md). Indexer API: [API.md](API.md). Multisig co-signing: [COSIGN.md](COSIGN.md). Test vectors: [vectors/v2.json](vectors/v2.json), computed by [vectors/compute.mjs](vectors/compute.mjs).
+Normative text: [spec.md](spec.md). Operators, verification and bad-actor defences: [OPERATORS.md](OPERATORS.md). Indexer API: [API.md](API.md). Multisig co-signing: [COSIGN.md](COSIGN.md). Executable reference: [reference/dxd.mjs](reference/dxd.mjs), checked by [vectors/conformance.json](vectors/conformance.json) and [vectors/v2.json](vectors/v2.json) (computed independently by [vectors/compute.mjs](vectors/compute.mjs)); run `npm test`. Building an indexer: [docs/IMPLEMENTERS.md](docs/IMPLEMENTERS.md).
 
 Activation: mainnet block 6,510,000. Any indexer that implements spec.md and reproduces `vectors/v2.json` is a full peer (see [JOINING.md](JOINING.md)). There is no privileged indexer and no privileged site.
 

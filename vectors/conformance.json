@@ -1,0 +1,3286 @@
+{
+  "note": "DXD v2 conformance vectors. Each scenario is blocks of abstract transactions (see reference/dxd.mjs applyBlock): signers are the addresses that signed an input (spec §4.2), ops are inscription bodies, outputs are paid addresses with DOGE value in koinu and any Ðunes the 0xD0 ledger put on them, duneInputs/treats/drc20 are what those ledgers did in the transaction. txIndex defaults to the position in the block plus one. Obligation ids use the txid given here. `expect` is the whole state after the last block, and `digest` is the API.md fingerprint. Scenarios with \"dogex\": false are not run by the dogex port (it has no DRC-20 lane in its test harness).",
+  "addresses": {
+    "vaultOne": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+    "vaultMulti": "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs",
+    "vaultTwo": "DGcTmSgC9cgKW1dET4MNFLV5bCg7em2Bds",
+    "alice": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+    "carol": "DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1",
+    "dave": "DE3j6mv7zxvxdg8QripzSoB2SGzLfYNUUD"
+  },
+  "keys": {
+    "K1": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+    "K2": "02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5",
+    "K3": "02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
+  },
+  "parse": [
+    {
+      "id": "DP-001",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}",
+      "kind": "op"
+    },
+    {
+      "id": "DP-002",
+      "body": "text before the body {\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}",
+      "kind": "op"
+    },
+    {
+      "id": "DP-003",
+      "body": "{\"p\":\"DXD\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}",
+      "kind": "op"
+    },
+    {
+      "id": "DP-004",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}trailing bytes",
+      "kind": "op"
+    },
+    {
+      "id": "DP-005",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"50\",\"delivery_fee\":\"1000000\"}",
+      "kind": "malformed",
+      "pool": null
+    },
+    {
+      "id": "DP-006",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"100000001\"}",
+      "kind": "malformed",
+      "pool": null
+    },
+    {
+      "id": "DP-007",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\",\"creator_fee_bps\":\"101\",\"creator\":\"DE3j6mv7zxvxdg8QripzSoB2SGzLfYNUUD\"}",
+      "kind": "malformed",
+      "pool": null
+    },
+    {
+      "id": "DP-008",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\",\"creator_fee_bps\":\"10\"}",
+      "kind": "malformed",
+      "pool": null
+    },
+    {
+      "id": "DP-009",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5\",\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}",
+      "kind": "malformed",
+      "pool": null
+    },
+    {
+      "id": "DP-010",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"2\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\",\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}",
+      "kind": "malformed",
+      "pool": null
+    },
+    {
+      "id": "DP-011",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"06400000:7\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}",
+      "kind": "malformed",
+      "pool": null
+    },
+    {
+      "id": "DP-012",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"01\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}",
+      "kind": "malformed",
+      "pool": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30"
+    },
+    {
+      "id": "DP-013",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"both\",\"amt\":\"1\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}",
+      "kind": "malformed",
+      "pool": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30"
+    },
+    {
+      "id": "DP-014",
+      "body": "{\"p\":\"dxd\",\"v\":2,\"op\":\"swap\"}",
+      "kind": "none"
+    },
+    {
+      "id": "DP-015",
+      "body": "{\"p\":\"pair-v1\",\"v\":\"2\"}",
+      "kind": "none"
+    },
+    {
+      "id": "DP-016",
+      "body": "no braces at all",
+      "kind": "none"
+    },
+    {
+      "id": "DP-017",
+      "body": "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"x\",\"pool\":\"y\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}",
+      "kind": "malformed",
+      "pool": "y"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "DX-001",
+      "name": "create-pool signed by its vault opens an empty pool",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {},
+        "credits": {},
+        "obligations": [],
+        "strays": 0,
+        "digest": "81bed577af0423c452aed1f533625b989fb50c04fb54c7fcf3170c02eee2e3c5"
+      }
+    },
+    {
+      "id": "DX-002",
+      "name": "create-pool not signed by the vault is ignored",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "x",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {},
+        "shares": {},
+        "credits": {},
+        "obligations": [],
+        "strays": 0,
+        "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "DX-003",
+      "name": "the first create-pool for a pool id wins; a later one with another delivery fee is ignored",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "again",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"5000000\"}"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {},
+        "credits": {},
+        "obligations": [],
+        "strays": 0,
+        "digest": "81bed577af0423c452aed1f533625b989fb50c04fb54c7fcf3170c02eee2e3c5"
+      }
+    },
+    {
+      "id": "DX-004",
+      "name": "a ÐogeTreats pool on a multisig vault is ignored",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "x",
+              "signers": [
+                "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dt\",\"genesis\":\"6496100:3\"},\"vault\":{\"m\":\"2\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\",\"02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5\",\"02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {},
+        "shares": {},
+        "credits": {},
+        "obligations": [],
+        "strays": 0,
+        "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "DX-005",
+      "name": "first liquidity: shares are isqrt(d·t), 1000 locked; DOGE paid beyond the deposit and the fee comes back",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100101000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100000000000",
+            "reserveToken": "1000000000",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "seed:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "100000000",
+            "settled": "0",
+            "reason": "refund"
+          }
+        ],
+        "strays": 0,
+        "digest": "b10323850731385182fededd26206cf453025f993d486dd5f20d79dc116ad848"
+      }
+    },
+    {
+      "id": "DX-006",
+      "name": "add-liquidity not signed by addr fails, refunds paid minus the delivery fee, and keeps the credit",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {},
+        "credits": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C|dune:6400000:7": "1000000000"
+        },
+        "obligations": [
+          {
+            "id": "seed:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "100000000000",
+            "settled": "0",
+            "reason": "refund"
+          }
+        ],
+        "strays": 0,
+        "digest": "c3c385b3942f927a695ecbb808b786cadcc122ed4d13c6de48baea660abf262a"
+      }
+    },
+    {
+      "id": "DX-007",
+      "name": "a first deposit whose isqrt is not above 1000 fails and refunds",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "tiny",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"1000\",\"token\":\"1000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1001000",
+                  "dunes": {
+                    "6400000:7": "1000"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {},
+        "credits": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C|dune:6400000:7": "1000"
+        },
+        "obligations": [],
+        "strays": 1,
+        "digest": "b8ce118d69bfb40ae01f98a6ddf9e0f753847ae4e1f33b970a17d2f48465ceb7"
+      }
+    },
+    {
+      "id": "DX-008",
+      "name": "swap DOGE for the token: the same numbers as v2.json swap_doge_in, overpay refunded",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "buy",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"1000000000\",\"min_out\":\"9800000\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1201000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100999500000",
+            "reserveToken": "990128420",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "buy:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "9871580",
+            "settled": "0",
+            "reason": "swap"
+          },
+          {
+            "id": "buy:1",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "200000000",
+            "settled": "0",
+            "reason": "refund"
+          }
+        ],
+        "strays": 0,
+        "digest": "c5361225caf3000ca404da8da0c10276bd5848621924775503175f4c36ea5493"
+      }
+    },
+    {
+      "id": "DX-009",
+      "name": "a swap below min_out does nothing and refunds paid minus the delivery fee",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "buy",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"1000000000\",\"min_out\":\"9871581\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1001000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100000000000",
+            "reserveToken": "1000000000",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "buy:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "1000000000",
+            "settled": "0",
+            "reason": "refund"
+          }
+        ],
+        "strays": 0,
+        "digest": "c38a00eba06c17cb250f893b673c771d1624af16d57cd86bcdb5f3d21369b7bd"
+      }
+    },
+    {
+      "id": "DX-010",
+      "name": "a swap that pays less than amt + delivery fee fails and refunds",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "buy",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"1000000000\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1000500000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100000000000",
+            "reserveToken": "1000000000",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "buy:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "999500000",
+            "settled": "0",
+            "reason": "refund"
+          }
+        ],
+        "strays": 0,
+        "digest": "ea2d233993f0ea1ec24aa643b632ac567742c0101b7be1f7f2ba72762c3d5622"
+      }
+    },
+    {
+      "id": "DX-011",
+      "name": "two ops paying the same vault in one transaction: the first takes everything paid, the second gets 0",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "two",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"1000000000\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}",
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"1000000000\",\"min_out\":\"0\",\"addr\":\"DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "2002000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100999500000",
+            "reserveToken": "990128420",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "two:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "9871580",
+            "settled": "0",
+            "reason": "swap"
+          },
+          {
+            "id": "two:1",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "1001000000",
+            "settled": "0",
+            "reason": "refund"
+          }
+        ],
+        "strays": 0,
+        "digest": "ffdc049c28a80ce702d585f98aa6c0c248dc2b9fa90d829c1b6559e05f0a19af"
+      }
+    },
+    {
+      "id": "DX-012",
+      "name": "same-block ordering: the second swap prices against reserves the first one moved",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 4,
+              "txid": "first",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"1000000000\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1001000000"
+                }
+              ]
+            },
+            {
+              "txIndex": 9,
+              "txid": "second",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"1000000000\",\"min_out\":\"0\",\"addr\":\"DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1001000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "101999000000",
+            "reserveToken": "980450068",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "first:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "9871580",
+            "settled": "0",
+            "reason": "swap"
+          },
+          {
+            "id": "second:0",
+            "recipient": "DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1",
+            "asset": "dune:6400000:7",
+            "amount": "9678352",
+            "settled": "0",
+            "reason": "swap"
+          }
+        ],
+        "strays": 0,
+        "digest": "a7c2355993462ffe77096a21967b7c946cff219dfcabc545e869c243f46983ad"
+      }
+    },
+    {
+      "id": "DX-013",
+      "name": "swap the token for DOGE from a credit made in the same transaction; creator fee accrues on the pool",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"2\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\",\"02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5\",\"02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"]},\"fee_tier\":\"100\",\"delivery_fee\":\"1000000\",\"creator_fee_bps\":\"50\",\"creator\":\"DE3j6mv7zxvxdg8QripzSoB2SGzLfYNUUD\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs/doge:native~dune:6400000:7/100\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "sell",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs/doge:native~dune:6400000:7/100\",\"pay\":\"token\",\"amt\":\"10000000\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "10000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs",
+                  "value": "1000000",
+                  "dunes": {
+                    "6400000:7": "10000000"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs/doge:native~dune:6400000:7/100": {
+            "reserveDoge": "99019704922",
+            "reserveToken": "1010000000",
+            "totalShares": "10000000000",
+            "creatorAccrued": "4901475"
+          }
+        },
+        "shares": {
+          "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs/doge:native~dune:6400000:7/100|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "sell:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "974903456",
+            "settled": "0",
+            "reason": "swap"
+          }
+        ],
+        "strays": 0,
+        "digest": "a9327c2cf6a26f04e464e6472b645dff3a1f70fe67c1515c96245218ac21b23a"
+      }
+    },
+    {
+      "id": "DX-014",
+      "name": "creator fees are owed at the end of the block once they reach 5 Ð",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"2\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\",\"02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5\",\"02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"]},\"fee_tier\":\"100\",\"delivery_fee\":\"1000000\",\"creator_fee_bps\":\"100\",\"creator\":\"DE3j6mv7zxvxdg8QripzSoB2SGzLfYNUUD\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs/doge:native~dune:6400000:7/100\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "big",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs/doge:native~dune:6400000:7/100\",\"pay\":\"doge\",\"amt\":\"60000000000\",\"min_out\":\"0\",\"addr\":\"DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs",
+                  "value": "60001000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs/doge:native~dune:6400000:7/100": {
+            "reserveDoge": "159370000000",
+            "reserveToken": "627352573",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "9tSWmg73oVavHD65qRqUvpANzhcLt1fyGs/doge:native~dune:6400000:7/100|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "big:0",
+            "recipient": "DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1",
+            "asset": "dune:6400000:7",
+            "amount": "372647427",
+            "settled": "0",
+            "reason": "swap"
+          },
+          {
+            "id": "c6510002:0",
+            "recipient": "DE3j6mv7zxvxdg8QripzSoB2SGzLfYNUUD",
+            "asset": "doge:native",
+            "amount": "600000000",
+            "settled": "0",
+            "reason": "creator"
+          }
+        ],
+        "strays": 0,
+        "digest": "b5bf490d08e4cab513522eab7aaf19c7ca6c10bacbab16b6926f5d582b3eea33"
+      }
+    },
+    {
+      "id": "DX-015",
+      "name": "remove-liquidity owes both sides and keeps the remaining shares",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "out",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"remove-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"shares\":\"4999999000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "50000010000",
+            "reserveToken": "500000100",
+            "totalShares": "5000001000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "5000000000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "out:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "49999990000",
+            "settled": "0",
+            "reason": "remove"
+          },
+          {
+            "id": "out:1",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "499999900",
+            "settled": "0",
+            "reason": "remove"
+          }
+        ],
+        "strays": 0,
+        "digest": "4f42207b170e1e607116f7a46bee84bbe6c0d2e30e7f8c3eb49cff65815caf74"
+      }
+    },
+    {
+      "id": "DX-016",
+      "name": "a later deposit uses the pool ratio; the unused token stays as credit",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "more",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"5000000000\",\"token\":\"60000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "60000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "5001000000",
+                  "dunes": {
+                    "6400000:7": "60000000"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "105000000000",
+            "reserveToken": "1050000000",
+            "totalShares": "10500000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "10499999000"
+        },
+        "credits": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C|dune:6400000:7": "10000000"
+        },
+        "obligations": [],
+        "strays": 0,
+        "digest": "f4ce9b990fe02f6f46c5678cd6c97a1c3d8c61a1f7703d311079471260c7ffed"
+      }
+    },
+    {
+      "id": "DX-017",
+      "name": "refund op returns a depositor’s whole credit",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "dep",
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "777"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100000",
+                  "dunes": {
+                    "6400000:7": "777"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "back",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"refund\",\"vault\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE\",\"asset\":\"dune:6400000:7\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {},
+        "credits": {},
+        "obligations": [
+          {
+            "id": "back:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "777",
+            "settled": "0",
+            "reason": "refund"
+          }
+        ],
+        "strays": 0,
+        "digest": "d945fe3be9244ec183e88f09bd98f80ba3b52fa82bb0c328155c7cf1d7750f77"
+      }
+    },
+    {
+      "id": "DX-018",
+      "name": "a deposit to a vault with no pool for that asset is credited to no one",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "dep",
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400001:2": "500"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100000",
+                  "dunes": {
+                    "6400001:2": "500"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {},
+        "credits": {},
+        "obligations": [],
+        "strays": 0,
+        "digest": "81bed577af0423c452aed1f533625b989fb50c04fb54c7fcf3170c02eee2e3c5"
+      }
+    },
+    {
+      "id": "DX-019",
+      "name": "a deposit in the transaction that creates the pool is credited to no one (deposits run before ops)",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "both",
+              "signers": [
+                "DGcTmSgC9cgKW1dET4MNFLV5bCg7em2Bds"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "500"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DGcTmSgC9cgKW1dET4MNFLV5bCg7em2Bds",
+                  "value": "100000",
+                  "dunes": {
+                    "6400000:7": "500"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          },
+          "DGcTmSgC9cgKW1dET4MNFLV5bCg7em2Bds/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {},
+        "credits": {},
+        "obligations": [],
+        "strays": 0,
+        "digest": "b88029f312205201e8055bdcbda8c42118f52320450509530eac32d02afad80f"
+      }
+    },
+    {
+      "id": "DX-020",
+      "name": "a Ðune deposit is credited to input owners in input order, each up to what it carried; a vault input counts for no one",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "dep",
+              "duneInputs": [
+                {
+                  "owner": "DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1",
+                  "dunes": {
+                    "6400000:7": "300"
+                  }
+                },
+                {
+                  "owner": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "dunes": {
+                    "6400000:7": "1000"
+                  }
+                },
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "900"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100000",
+                  "dunes": {
+                    "6400000:7": "1000"
+                  }
+                },
+                {
+                  "addr": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "value": "100000",
+                  "dunes": {
+                    "6400000:7": "1200"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {},
+        "credits": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE|DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1|dune:6400000:7": "300",
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C|dune:6400000:7": "700"
+        },
+        "obligations": [],
+        "strays": 0,
+        "digest": "c25d5567018a6b49515f087cd4244ee0e685b2197bca002ef52e00cd3300b445"
+      }
+    },
+    {
+      "id": "DX-021",
+      "name": "ops in a transaction signed by the pool’s vault do nothing (vault transaction)",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "self",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"1000000000\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1001000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100000000000",
+            "reserveToken": "1000000000",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [],
+        "strays": 0,
+        "digest": "3ff30c338e9d1345c139be4ed27566b82580676bcdf76852c9f87fb2dfd38ee4"
+      }
+    },
+    {
+      "id": "DX-022",
+      "name": "an op in the transaction that creates its vault is a vault transaction too",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}",
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {},
+        "credits": {},
+        "obligations": [],
+        "strays": 0,
+        "digest": "81bed577af0423c452aed1f533625b989fb50c04fb54c7fcf3170c02eee2e3c5"
+      }
+    },
+    {
+      "id": "DX-023",
+      "name": "a body with a duplicate key is malformed: paid minus the delivery fee is refunded",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "dup",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"pay\":\"token\",\"amt\":\"5\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "500000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100000000000",
+            "reserveToken": "1000000000",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "dup:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "499000000",
+            "settled": "0",
+            "reason": "refund"
+          }
+        ],
+        "strays": 0,
+        "digest": "df523aaf1dd74ff2b2961a008a6a4eeebe3c16d97a8689f4722a71a0725ea5fc"
+      }
+    },
+    {
+      "id": "DX-024",
+      "name": "a JSON number makes the body malformed: refunded",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "n",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":100,\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "500000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100000000000",
+            "reserveToken": "1000000000",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "n:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "499000000",
+            "settled": "0",
+            "reason": "refund"
+          }
+        ],
+        "strays": 0,
+        "digest": "84ffdf0f00e8032b80f12b68a24ba935479bf3c65a1f1420aab195df74a83c5b"
+      }
+    },
+    {
+      "id": "DX-025",
+      "name": "a v1 body is not DXD: DOGE paid with it stays with the vault, owed to no one",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "v1",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"1\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"100\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "500000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100000000000",
+            "reserveToken": "1000000000",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [],
+        "strays": 0,
+        "digest": "3ff30c338e9d1345c139be4ed27566b82580676bcdf76852c9f87fb2dfd38ee4"
+      }
+    },
+    {
+      "id": "DX-026",
+      "name": "a refund below 0.001 Ð is not owed",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "low",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"doge\",\"amt\":\"1000000000\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1001050000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100999500000",
+            "reserveToken": "990128420",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "low:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "9871580",
+            "settled": "0",
+            "reason": "swap"
+          }
+        ],
+        "strays": 1,
+        "digest": "e69b7aaab792f64033abc55b85152544c034e9d12d5934997d22ae31f05a1748"
+      }
+    },
+    {
+      "id": "DX-027",
+      "name": "a token-for-DOGE swap whose DOGE out is below 0.001 Ð fails",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "crumb",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"pay\":\"token\",\"amt\":\"5\",\"min_out\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "5"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1000000",
+                  "dunes": {
+                    "6400000:7": "5"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "100000000000",
+            "reserveToken": "1000000000",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C|dune:6400000:7": "5"
+        },
+        "obligations": [],
+        "strays": 0,
+        "digest": "5a0dd59f5ec713f386fa24af0b382b58bcbe9628f40461e6e6666e52122c4c40"
+      }
+    },
+    {
+      "id": "DX-028",
+      "name": "below activation nothing happens",
+      "blocks": [
+        {
+          "height": 6509999,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "early",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {},
+        "shares": {},
+        "credits": {},
+        "obligations": [],
+        "strays": 0,
+        "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "DX-029",
+      "name": "delivery: a vault payout of the exact amount settles the obligation",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "r",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"remove-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"shares\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510003,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "pay",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "outputs": [
+                {
+                  "addr": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "value": "10000000000"
+                },
+                {
+                  "addr": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "value": "100000",
+                  "dunes": {
+                    "6400000:7": "100000000"
+                  }
+                },
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "5"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "90000000000",
+            "reserveToken": "900000000",
+            "totalShares": "9000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "8999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "r:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "10000000000",
+            "settled": "10000000000",
+            "reason": "remove"
+          },
+          {
+            "id": "r:1",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "100000000",
+            "settled": "100000000",
+            "reason": "remove"
+          }
+        ],
+        "strays": 0,
+        "digest": "4e6738ceefc77804f1eaae29508cafb21386725280a9eb3cc7d76bb45f4ba192"
+      }
+    },
+    {
+      "id": "DX-030",
+      "name": "mis-delivery: short, wrong recipient and overpay. Short settles in part, wrong recipient settles nothing, the excess is a gift",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "r",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"remove-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"shares\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510003,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "pay",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "outputs": [
+                {
+                  "addr": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "value": "4000000000"
+                },
+                {
+                  "addr": "DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1",
+                  "value": "6000000000"
+                },
+                {
+                  "addr": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "value": "100000",
+                  "dunes": {
+                    "6400000:7": "150000000"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "90000000000",
+            "reserveToken": "900000000",
+            "totalShares": "9000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "8999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "r:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "10000000000",
+            "settled": "4000000000",
+            "reason": "remove"
+          },
+          {
+            "id": "r:1",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "100000000",
+            "settled": "100000000",
+            "reason": "remove"
+          }
+        ],
+        "strays": 0,
+        "digest": "9bbe71ce3041ac9690be8040f7969bacfe9f0539c1ffa721c6b5c71755ce1dec"
+      }
+    },
+    {
+      "id": "DX-031",
+      "name": "mis-delivery: DOGE on a Ðune-carrying output is postage, not a DOGE delivery; a Ðune obligation is not settled by DOGE",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "r",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"remove-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"shares\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510003,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "pay",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "outputs": [
+                {
+                  "addr": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "value": "10000000000",
+                  "dunes": {
+                    "6400000:7": "1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "90000000000",
+            "reserveToken": "900000000",
+            "totalShares": "9000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "8999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "r:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "10000000000",
+            "settled": "0",
+            "reason": "remove"
+          },
+          {
+            "id": "r:1",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "100000000",
+            "settled": "1",
+            "reason": "remove"
+          }
+        ],
+        "strays": 0,
+        "digest": "ebfd27db80f078cbe39a9c9d5314c7596aec6d1ddbb15d9f7a39ca319702096e"
+      }
+    },
+    {
+      "id": "DX-032",
+      "name": "delivery settles the oldest open obligation first",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 3,
+              "txid": "r1",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"remove-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"shares\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1000000"
+                }
+              ]
+            },
+            {
+              "txIndex": 5,
+              "txid": "r2",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"remove-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"shares\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510003,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "pay",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "outputs": [
+                {
+                  "addr": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "value": "15000000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "80000000000",
+            "reserveToken": "800000000",
+            "totalShares": "8000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "7999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "r1:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "10000000000",
+            "settled": "10000000000",
+            "reason": "remove"
+          },
+          {
+            "id": "r1:1",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "100000000",
+            "settled": "0",
+            "reason": "remove"
+          },
+          {
+            "id": "r2:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "10000000000",
+            "settled": "5000000000",
+            "reason": "remove"
+          },
+          {
+            "id": "r2:1",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "100000000",
+            "settled": "0",
+            "reason": "remove"
+          }
+        ],
+        "strays": 0,
+        "digest": "9005bc4ecab005a3bc73943c5876e38a45adee1fff83e84dbdc30304f35f8c12"
+      }
+    },
+    {
+      "id": "DX-033",
+      "name": "a transaction signed by two vaults delivers nothing",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "duneInputs": [
+                {
+                  "owner": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000",
+                  "dunes": {
+                    "6400000:7": "1000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "r",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"remove-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30\",\"shares\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1000000"
+                }
+              ]
+            },
+            {
+              "txIndex": 2,
+              "txid": "open2",
+              "signers": [
+                "DGcTmSgC9cgKW1dET4MNFLV5bCg7em2Bds"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dune\",\"genesis\":\"6400000:7\",\"tick\":\"WUFF\"},\"vault\":{\"m\":\"1\",\"keys\":[\"02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510003,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "pay",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                "DGcTmSgC9cgKW1dET4MNFLV5bCg7em2Bds"
+              ],
+              "outputs": [
+                {
+                  "addr": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "value": "10000000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "90000000000",
+            "reserveToken": "900000000",
+            "totalShares": "9000000000",
+            "creatorAccrued": "0"
+          },
+          "DGcTmSgC9cgKW1dET4MNFLV5bCg7em2Bds/doge:native~dune:6400000:7/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dune:6400000:7/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "8999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "r:0",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "doge:native",
+            "amount": "10000000000",
+            "settled": "0",
+            "reason": "remove"
+          },
+          {
+            "id": "r:1",
+            "recipient": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+            "asset": "dune:6400000:7",
+            "amount": "100000000",
+            "settled": "0",
+            "reason": "remove"
+          }
+        ],
+        "strays": 0,
+        "digest": "6999e314f4c7f3217b39494142cc70c04700cf8fc9fae543c9e9a09f6f306afa"
+      }
+    },
+    {
+      "id": "DX-034",
+      "name": "ÐogeTreats pool: a `t` send to the vault is a deposit, and a `t` send from the vault is a delivery",
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"dt\",\"genesis\":\"6496100:3\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "seed",
+              "signers": [
+                "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"add-liquidity\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dt:6496100:3/30\",\"doge\":\"100000000000\",\"token\":\"1000000000\",\"min_doge\":\"0\",\"min_token\":\"0\",\"addr\":\"D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C\"}"
+              ],
+              "treats": [
+                {
+                  "asset": "6496100:3",
+                  "amt": "1000000000",
+                  "from": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "to": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "100001000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510002,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "buy",
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"swap\",\"pool\":\"DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dt:6496100:3/30\",\"pay\":\"doge\",\"amt\":\"1000000000\",\"min_out\":\"0\",\"addr\":\"DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1\"}"
+              ],
+              "outputs": [
+                {
+                  "addr": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "value": "1001000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510003,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "pay",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "treats": [
+                {
+                  "asset": "6496100:3",
+                  "amt": "9871580",
+                  "from": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+                  "to": "DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1"
+                }
+              ],
+              "outputs": [
+                {
+                  "addr": "DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1",
+                  "value": "1000000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dt:6496100:3/30": {
+            "reserveDoge": "100999500000",
+            "reserveToken": "990128420",
+            "totalShares": "10000000000",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~dt:6496100:3/30|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C": "9999999000"
+        },
+        "credits": {},
+        "obligations": [
+          {
+            "id": "buy:0",
+            "recipient": "DBYnGZV3apjoMTA18T6oWStMyJWNsuLny1",
+            "asset": "dt:6496100:3",
+            "amount": "9871580",
+            "settled": "9871580",
+            "reason": "swap"
+          }
+        ],
+        "strays": 0,
+        "digest": "aed5735c6adefbf40d493a096c2b73b313aca69424cbb5d46978de231da6b3a5"
+      }
+    },
+    {
+      "id": "DX-035",
+      "name": "a DRC-20 transfer that completes to the vault is a deposit by the debited address",
+      "dogex": false,
+      "blocks": [
+        {
+          "height": 6510000,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "open",
+              "signers": [
+                "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+              ],
+              "ops": [
+                "{\"p\":\"dxd\",\"v\":\"2\",\"op\":\"create-pool\",\"asset0\":{\"protocol\":\"doge\",\"genesis\":\"native\"},\"asset1\":{\"protocol\":\"drc20\",\"genesis\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai0\"},\"vault\":{\"m\":\"1\",\"keys\":[\"0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\"]},\"fee_tier\":\"30\",\"delivery_fee\":\"1000000\"}"
+              ]
+            }
+          ]
+        },
+        {
+          "height": 6510001,
+          "txs": [
+            {
+              "txIndex": 1,
+              "txid": "dep",
+              "drc20": [
+                {
+                  "asset": "drc20:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai0",
+                  "amount": "12500",
+                  "from": "D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C",
+                  "to": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "pools": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE/doge:native~drc20:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai0/30": {
+            "reserveDoge": "0",
+            "reserveToken": "0",
+            "totalShares": "0",
+            "creatorAccrued": "0"
+          }
+        },
+        "shares": {},
+        "credits": {
+          "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE|D5kTEGxmas71USKAcAaJptKjq8NJc6EK8C|drc20:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai0": "12500"
+        },
+        "obligations": [],
+        "strays": 0,
+        "digest": "18da376bca34fe36d9fd40d576f36ef9a0acbc140e99cd3337e88caa58531e32"
+      }
+    }
+  ]
+}

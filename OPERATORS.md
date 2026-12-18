@@ -98,3 +98,34 @@ A federation is a set of operators who run their own indexers, publish the same 
 - hold the federation vaults' keys so that no member can pay out alone.
 
 Forming one needs only members' public keys: the vault address depends on `m` and the sorted keys alone (spec §4.1), so every member can compute and confirm it independently. Members pass co-sign packets ([COSIGN.md](COSIGN.md)) by copy and paste or through any relay.
+
+## 8. Proof of reserves, and what an indexer marks
+
+Every indexer serves, per vault and asset, what the vault **holds** (the asset's own ledger at the vault script) next to what it **owes** (pool reserves, plus open obligations, plus credits), as spec §10 defines them ([API.md](API.md) `GET /vaults/{address}` → `reserves`). `held − owed` is the surplus: venue fees, delivery fees, strays and the DOGE float. For an honest vault it is never negative.
+
+From those numbers and the obligation queue an indexer marks each vault, and every pool at it, with the worst of:
+
+| Mark | When |
+| --- | --- |
+| `ok` | Solvent, and nothing owed for more than 60 blocks. |
+| `late` | Oldest open obligation with at least 3 confirmations is more than 60 blocks old. |
+| `stalled` | It is more than 1,440 blocks old. |
+| `insolvent` | For some asset, `held` < `owed`. |
+| `misbehaving` | Insolvent, or a vault transaction moved pool assets while settling none of the debts it could have paid. |
+
+Settlement is only what the chain shows (spec §9). A vault transaction that pays the wrong address settles nothing, and its debts stay open. A transaction signed by two vaults settles nothing for either. The marks are guidance for sites; they change no pool state.
+
+## 9. Why there is no covenant
+
+A covenant would be a script that says "this coin may only be spent to pay the swapper". Dogecoin cannot say that: its script checks signatures, hashes and time locks, and has no way to look at the spending transaction (no `OP_CHECKTEMPLATEVERIFY`, no `OP_CAT`, no introspection). A time lock says "not before", never "only to". Getting introspection would need a soft fork, and DXD is designed to need none.
+
+So a vault is custodial, and DXD puts the trust in **named** operators and makes their work checkable: a pool cannot open without its vault's signature; every indexer derives the same reserves and debts and proves it with one fingerprint; held against owed is public every block; a multisig cosigner refuses to sign a payout its own indexer does not agree with; and a bad vault is marked within the hour. Spread the keys across operators who do not trust each other and no single server can drain a pool.
+
+## 10. Many operators per asset
+
+A pool's id includes its vault and fee tier (spec §3), so any number of operators can run pools for the same token side by side, at their own vaults and their own fees. Nothing gives the first pool for a token any rights over later ones.
+
+- Every indexer shows every pool. A site lists the healthy ones (§5) and may route a trade to whichever quotes best after fees.
+- Liquidity providers pick the operator they trust; their shares are tied to that pool and that vault alone.
+- An operator that stalls loses its listing, not the token's market: other pools for the same token keep trading.
+- A token that graduated from a [ÐLaunch](https://github.com/jonheaven/dlaunch-spec) curve is an ordinary Ðune here. Its launch vault cannot also be a DXD vault (dlaunch-spec §10), so its DXD pools always sit somewhere else.
