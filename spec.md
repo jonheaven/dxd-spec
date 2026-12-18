@@ -1,8 +1,10 @@
-# DXD specification
+# ÐXÐ (DXD) specification
+
+ÐXÐ, Dogecoin Xchange Dogecoin: swap tokens that live on Dogecoin for DOGE through constant-product pools on L1. The wire tag is `dxd`.
 
 **Status:** Launch draft, wire version `2`.
 
-**Activation:** height `H` = **6,510,000** on mainnet, the stack's shared upgrade height. dogex uses 6,510,000 (`DXD_MAINNET`, override `DOGEX_DXD_V2_HEIGHT`).
+**Activation:** height `H` = **6,510,000** on mainnet. On test networks an implementation picks its own `H`.
 
 This is the only DXD. Earlier test bodies (`v` = `1`, or `p` = `pair-v1`) are not DXD and are ignored at every height.
 
@@ -49,7 +51,7 @@ A ÐogeTreats recipient MUST be P2PKH, and its sender is the `vin[0]` key. A mul
 
 Original `"D"` Dunes and Ðalkanes are not DXD assets.
 
-`bones` is Bones (the Relics protocol on Dogecoin, bones-ord rules). Its ledger is the `bones` side-lane: balances on outpoints, keepsakes in `OP_RETURN OP_14` outputs. The genesis is the bone id with no leading zeros and a block of at least 1, so BONE's canonical id is `bones:1:0`. Bones pools activate separately, at `DOGEX_DXD_BONES_HEIGHT`; until a height is set (on every network, regtest included) a `bones` `create-pool` is ignored and bones that reach or leave a vault count for nothing. Bones-bearing vault coins are never plain DOGE, at every height (§8).
+`bones` is Bones (the Relics protocol on Dogecoin, bones-ord rules). Its ledger follows bones-ord: balances on outpoints, keepsakes in `OP_RETURN OP_14` outputs. The genesis is the bone id with no leading zeros and a block of at least 1, so BONE's canonical id is `bones:1:0`. Bones pools are **not active yet**; a later revision of this spec names their activation height. Until then a `bones` `create-pool` is ignored and bones that reach or leave a vault count for nothing. Bones-bearing vault coins are never plain DOGE, at every height (§8).
 
 Token amounts are integers in the token's smallest unit: Ðune base units, DRC-20 `amt × 10^dec`, ÐogeTreats base units, Bones base units (8 decimals). DOGE amounts are koinu.
 
@@ -88,7 +90,7 @@ Consensus has already checked the signatures. An indexer checks only this shape.
 Each vault key's P2PKH address MAY name its operator with an `OP_RETURN`:
 
 ```text
-{"p":"vault","d":"doginals.lol"}
+{"p":"vault","d":"pools.example.com"}
 ```
 
 The transaction's `vin[0]` MUST be a P2PKH spend by that key, with `SIGHASH_ALL`. The payload uses the ÐogeTreats canonical wire: printable ASCII, no escapes, string values, exactly the keys `p` and `d`. `d` is a lowercase DNS name, or `""` to revoke. The latest attestation wins.
@@ -117,7 +119,7 @@ A transaction that is signed by a pool's vault is a **vault transaction** for th
 ```json
 {"p":"dxd","v":"2","op":"create-pool",
  "asset0":{"protocol":"doge","genesis":"native"},
- "asset1":{"protocol":"dune","genesis":"6324238:6","tick":"WOW"},
+ "asset1":{"protocol":"dune","genesis":"6324238:6","tick":"WUFF"},
  "vault":{"m":"2","keys":["…","…","…"]},
  "fee_tier":"30","delivery_fee":"50000000",
  "creator_fee_bps":"0"}

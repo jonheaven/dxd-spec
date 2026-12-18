@@ -1,4 +1,4 @@
-# DXD indexer API
+# ÐXÐ (DXD) indexer API
 
 Every DXD indexer SHOULD serve this API, so that any site can read any operator's indexer and indexers can check each other. Paths are under `/api/dxd`. Amounts are base-10 strings. DOGE is in koinu. A pool id in a path is URL-encoded.
 
@@ -20,7 +20,7 @@ Query: `sort` (`tvl`, `volume24h`, `created`), `dir`, `search` (ticker or genesi
   "createdHeight": 6510123,
   "inscriptionId": "…i0",
   "doge": {"canonicalId": "doge:native"},
-  "token": {"canonicalId": "dune:6324238:6", "protocol": "dune", "genesis": "6324238:6", "tick": "WOW", "decimals": 0},
+  "token": {"canonicalId": "dune:6324238:6", "protocol": "dune", "genesis": "6324238:6", "tick": "WUFF", "decimals": 0},
   "reserveDoge": "100000000000",
   "reserveToken": "1000000000",
   "totalShares": "10000000000",
@@ -44,7 +44,7 @@ Query: `sort` (`tvl`, `volume24h`, `created`), `dir`, `search` (ticker or genesi
   "m": 2,
   "n": 3,
   "redeemScript": "52…ae",
-  "keys": [{"pubkey": "02…", "address": "D…", "domain": "doginals.lol", "domainConfirmed": true}]
+  "keys": [{"pubkey": "02…", "address": "D…", "domain": "pools.example.com", "domainConfirmed": true}]
 }
 ```
 
@@ -141,7 +141,7 @@ Share rows with zero shares and fully settled obligations are not items.
 
 A cosigner only needs to agree with the other cosigners on the vaults it signs for. An indexer that does not index every asset can still check those vaults, as long as it indexes the assets they hold. A vault with no items has the empty digest.
 
-**History.** An indexer SHOULD answer any `height` up to its tip. Two indexers rarely sit at the same tip, so they compare at a height both have passed. dogex records the fingerprint after every block that changes DXD state, and serves the latest record at or below `height`. An indexer MAY serve only its tip, and answer any other `height` with `400` and its tip height.
+**History.** An indexer SHOULD answer any `height` up to its tip. Two indexers rarely sit at the same tip, so they compare at a height both have passed. An indexer can record the fingerprint after every block that changes DXD state and serve the latest record at or below `height`. An indexer MAY serve only its tip, and answer any other `height` with `400` and its tip height.
 
 Two indexers that follow the spec report the same digest at the same height. Test vector: `vectors/v2.json` → `fingerprint` (the items, the whole digest, the empty digest and each vault's digest).
 

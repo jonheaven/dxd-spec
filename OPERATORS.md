@@ -1,4 +1,4 @@
-# DXD operators
+# ÐXÐ (DXD) operators
 
 This file is guidance for sites and operators. It is not consensus: two indexers agree on pool state whatever any site decides to list. Normative pool rules are in [spec.md](spec.md).
 
@@ -31,13 +31,13 @@ https://<site>/.well-known/dxd-operators.json
 ```json
 {
   "operators": [
-    {"domain": "doginals.lol", "keys": ["D…"], "since": 6510000},
-    {"domain": "doginals.store", "keys": ["D…"], "since": 6510000}
+    {"domain": "pools.example.com", "keys": ["D…"], "since": 6510000},
+    {"domain": "dex.example.org", "keys": ["D…"], "since": 6510000}
   ]
 }
 ```
 
-`keys` pins the exact key addresses the site vouches for. If a domain attests a new key, it is not verified until the site adds it. Sites in the Doginals Foundation publish the same list.
+`keys` pins the exact key addresses the site vouches for. If a domain attests a new key, it is not verified until the site adds it. Sites in a federation (§7) publish the same list.
 
 ## 4. Pool health
 
@@ -64,7 +64,7 @@ A pool that turns `stalled` or `insolvent` drops off the default lists at once, 
 
 Badges, best first:
 
-1. **Foundation multisig:** the vault's keys span two or more verified operators.
+1. **Federated multisig:** the vault's keys span two or more verified operators.
 2. **Verified operator:** at least one key is held by a verified operator.
 3. **Unverified.**
 
@@ -89,12 +89,12 @@ What the protocol cannot stop, and what a site does about it:
 | Someone sees a swap in the mempool and trades ahead of it. | Default slippage 1%. Never build a swap with `min_out` = 0. |
 | A token whose issuer can mint without limit. | Show the token's supply rules from its own protocol, and link the genesis. |
 
-## 7. Doginals Foundation
+## 7. Federations
 
-The Foundation is the set of operators who run indexers, publish the same verified list, and share keys in multisig vaults. Sites in the Foundation:
+A federation is a set of operators who run their own indexers, publish the same verified list, and share keys in multisig vaults. Members:
 
 - serve the same `dxd-operators.json`;
 - compare fingerprints at least once a day, and investigate any difference before the next payout;
-- hold the Foundation vaults' keys so that no member can pay out alone.
+- hold the federation vaults' keys so that no member can pay out alone.
 
-doginals.lol hosts a setup tool at `/foundation` that builds the vault from members' public keys and passes co-sign packets ([COSIGN.md](COSIGN.md)) between members.
+Forming one needs only members' public keys: the vault address depends on `m` and the sorted keys alone (spec §4.1), so every member can compute and confirm it independently. Members pass co-sign packets ([COSIGN.md](COSIGN.md)) by copy and paste or through any relay.

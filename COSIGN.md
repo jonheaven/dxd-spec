@@ -1,6 +1,6 @@
-# DXD co-sign packet
+# ÐXÐ (DXD) co-sign packet
 
-A multisig vault needs `m` signers to sign one transaction. Dogecoin has no PSBT standard in Core, so DXD tools pass this packet between signers: copied and pasted, or relayed by a site. Every tool that signs for a DXD vault (the doginals.lol Foundation tool, the Wow wallet, command.dog's signer) MUST read and write it.
+A multisig vault needs `m` signers to sign one transaction. Dogecoin has no PSBT standard in Core, so DXD tools pass this packet between signers: copied and pasted, or relayed by a site. Every tool that signs for a DXD vault (a wallet, a web tool, an automated signer) MUST read and write it. A relay only stores and forwards packets: it never holds a key, and signers MUST NOT trust anything in a packet they did not check themselves.
 
 ## 1. Shape
 
@@ -19,7 +19,7 @@ The packet is JSON, base64url-encoded without padding, prefixed with `dxdcosign1
   ],
   "sigs": {"1": {"02…": "3044…01"}},
   "expect": [{"vout": 0, "address": "D…", "value": "100000", "note": "inscription"}],
-  "note": "Open WOW/DOGE pool"
+  "note": "Open WUFF/DOGE pool"
 }
 ```
 
