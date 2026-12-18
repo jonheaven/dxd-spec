@@ -353,7 +353,7 @@ On a reorg an indexer undoes the block's changes exactly: pools, shares, credits
 
 ## 10b. Conformance
 
-[reference/dxd.mjs](reference/dxd.mjs) is this spec in executable form and [vectors/conformance.json](vectors/conformance.json) decides disputes. `npm test` runs both, and also checks [vectors/v2.json](vectors/v2.json), which an independent script computes. The state digest is the API.md fingerprint (`stateDigest` in the reference). dogex runs the `parse` vectors against its real parser (`parse_matches_the_shared_vectors`); running the scenarios through its block engine is the next step (docs/IMPLEMENTERS.md §5). See [docs/IMPLEMENTERS.md](docs/IMPLEMENTERS.md).
+[reference/dxd.mjs](reference/dxd.mjs) is this spec in executable form and [vectors/conformance.json](vectors/conformance.json) decides disputes. `npm test` runs both, and also checks [vectors/v2.json](vectors/v2.json), which an independent script computes. The state digest is the API.md fingerprint (`stateDigest` in the reference). dogex runs the parse vectors against its real parser and the scenarios through its real block engine (docs/IMPLEMENTERS.md §5). See [docs/IMPLEMENTERS.md](docs/IMPLEMENTERS.md).
 
 ## 11. Not in v2
 

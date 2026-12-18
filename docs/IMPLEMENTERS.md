@@ -29,9 +29,9 @@ To run them on a real indexer, build real transactions for the named addresses (
 
 `GET /fingerprint` ([API.md](../API.md)): sha256 over every pool, share, credit and open obligation as canonical JSON. Publish `(height, digest)` and compare at a height both indexers have passed.
 
-## 5. Status of the dogex port
+## 5. The dogex port
 
-dogex runs the `parse` vectors against its real parser (`src/dxd/parse.rs`, `parse_matches_the_shared_vectors`). Running the scenarios through `dxd::begin_block / end_tx / end_block` needs a test harness that builds signed transactions with inscriptions and token flows; that harness is the next piece of work.
+dogex runs the `parse` vectors against its real parser (`parse_matches_the_shared_vectors` in `src/dxd/parse.rs`) and every scenario not marked `"dogex": false` through its real block engine (`engine_matches_the_shared_vectors` in `src/indexer/updater/dxd.rs`). The engine test is a worked example of §3: it builds a real transaction per abstract one (dune-carrying inputs first, then one input per remaining signer; owners that did not sign get the same scriptSig shape with `SIGHASH_NONE`), feeds the token-ledger moves through the same hooks the other ledgers call, and maps txids back to the vector's names before the fingerprint.
 
 ## 6. Before you call it live
 

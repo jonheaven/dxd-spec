@@ -5,7 +5,7 @@ You are working on, or building an indexer, wallet, signer or site for, ÐXÐ (D
 ## Ground truth
 
 - `spec.md` is the prose. `reference/dxd.mjs` is the executable form (no dependencies). `vectors/conformance.json` (`parse`, `scenarios`) decides disputes. `vectors/v2.json` is a second, independent check of the curve, vault addresses and fingerprint. `npm test` must pass after every change; `npm run vectors` rebuilds `conformance.json` from `vectors/build.mjs`.
-- dogex (`src/indexer/updater/dxd.rs`, `src/dxd/`) is the reference indexer. It runs the parse vectors (`src/dxd/dxd_conformance.json`, keep it in sync).
+- dogex (`src/indexer/updater/dxd.rs`, `src/dxd/`) is the reference indexer. It runs the parse vectors and the scenarios through its real engine (`src/dxd/dxd_conformance.json`, keep it in sync).
 - Mainnet activation is block **6,510,000**. Nothing before it is DXD.
 - The state digest is the API.md fingerprint (`stateDigest` in the reference).
 

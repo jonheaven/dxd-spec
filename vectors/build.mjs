@@ -8,19 +8,22 @@
 // Do not edit conformance.json by hand; change a scenario here and rebuild.
 
 import { writeFileSync } from 'node:fs';
-import { applyBlock, b58check, hash160, newState, p2pkhAddress, parseBody, stateDigest, stateDump, vaultFrom } from '../reference/dxd.mjs';
+import { applyBlock, newState, p2pkhAddress, parseBody, stateDigest, stateDump, vaultFrom } from '../reference/dxd.mjs';
 
 const K1 = '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798';
 const K2 = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5';
 const K3 = '02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9';
+// 4G and 5G: real keys, so an indexer test can build carol's and dave's signatures.
+const K4 = '02e493dbf1c10d80f3581e4904930b1404cc6c13900ee0758474fa94abe8c4cd13';
+const K5 = '022f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4';
 
 const A = {
   vaultOne: p2pkhAddress(K1), // 1-of-1 vault (key 1)
   vaultMulti: vaultFrom({ m: '2', keys: [K1, K2, K3] }).address, // 2-of-3 vault
   vaultTwo: vaultFrom({ m: '1', keys: [K3] }).address, // a second 1-of-1 vault (key 3)
   alice: p2pkhAddress(K2), // signs with key 2
-  carol: b58check(0x1e, hash160(Buffer.from('carol'))), // never signs
-  dave: b58check(0x1e, hash160(Buffer.from('dave'))), // never signs
+  carol: p2pkhAddress(K4), // key 4
+  dave: p2pkhAddress(K5), // key 5
 };
 const VONE = { m: '1', keys: [K1] };
 const VMULTI = { m: '2', keys: [K1, K2, K3] };
@@ -178,7 +181,7 @@ const plain = (o) => JSON.parse(JSON.stringify(o, (_, v) => (typeof v === 'bigin
 const out = {
   note: 'DXD v2 conformance vectors. Each scenario is blocks of abstract transactions (see reference/dxd.mjs applyBlock): signers are the addresses that signed an input (spec §4.2), ops are inscription bodies, outputs are paid addresses with DOGE value in koinu and any Ðunes the 0xD0 ledger put on them, duneInputs/treats/drc20 are what those ledgers did in the transaction. txIndex defaults to the position in the block plus one. Obligation ids use the txid given here. `expect` is the whole state after the last block, and `digest` is the API.md fingerprint. Scenarios with "dogex": false are not run by the dogex port (it has no DRC-20 lane in its test harness).',
   addresses: A,
-  keys: { K1, K2, K3 },
+  keys: { K1, K2, K3, K4, K5 },
   // A malformed body carries the pool it names (null when none), for the §5.7 refund.
   parse: parse.map((p, i) => ({
     id: `DP-${String(i + 1).padStart(3, '0')}`,
